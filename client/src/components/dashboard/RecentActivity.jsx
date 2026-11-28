@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { CheckCircle2, AlertTriangle, Clock, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Clock, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { useAssessments } from '../../context/AssessmentContext';
@@ -8,7 +8,6 @@ import { useAssessments } from '../../context/AssessmentContext';
 export const RecentActivity = () => {
   const { questions } = useAssessments();
 
-  // Show the latest questions
   const recentQuestions = questions.slice(0, 5);
 
   const getStatusIcon = (status) => {

@@ -1,5 +1,4 @@
 import React from 'react';
-
 export const LoadingSkeleton = ({ count = 3, type = 'card', className = '' }) => {
   return (
     <div className={`space-y-4 animate-pulse ${className}`}>

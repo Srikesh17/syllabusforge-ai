@@ -1,6 +1,5 @@
 import React, { forwardRef } from 'react';
 import { ChevronDown } from 'lucide-react';
-
 export const Select = forwardRef(({
   label,
   error,
@@ -11,7 +10,6 @@ export const Select = forwardRef(({
   ...props
 }, ref) => {
   const selectId = id || props.name || Math.random().toString(36).substring(7);
-
   return (
     <div className="w-full flex flex-col gap-1.5">
       {label && (
@@ -46,5 +44,4 @@ export const Select = forwardRef(({
     </div>
   );
 });
-
 Select.displayName = 'Select';

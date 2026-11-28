@@ -25,7 +25,6 @@ import { Modal } from '../components/ui/Modal';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { useAssessments } from '../context/AssessmentContext';
-
 export const QuestionBankPage = () => {
   const {
     questions,
@@ -36,24 +35,17 @@ export const QuestionBankPage = () => {
     resetData,
     showToast
   } = useAssessments();
-
-  // Filter and Search states
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('All');
   const [selectedDifficulty, setSelectedDifficulty] = useState('All');
   const [selectedBloom, setSelectedBloom] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('All');
-
-  // Modal inspection states
   const [inspectQuestion, setInspectQuestion] = useState(null);
   const [editingQuestion, setEditingQuestion] = useState(null);
   const [confirmDialog, setConfirmDialog] = useState(null);
-
-  // Edit form states
   const [editTitle, setEditTitle] = useState('');
   const [editStem, setEditStem] = useState('');
   const [editExplanation, setEditExplanation] = useState('');
-
   const filteredQuestions = useMemo(() => {
     return questions.filter((q) => {
       const matchesSearch =
@@ -61,23 +53,19 @@ export const QuestionBankPage = () => {
         q.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         q.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
         q.explanation.toLowerCase().includes(searchQuery.toLowerCase());
-
       const matchesSubject = selectedSubject === 'All' || q.subject === selectedSubject;
       const matchesDifficulty = selectedDifficulty === 'All' || q.difficulty === selectedDifficulty;
       const matchesBloom = selectedBloom === 'All' || q.bloomLevel === selectedBloom;
       const matchesStatus = selectedStatus === 'All' || q.status === selectedStatus;
-
       return matchesSearch && matchesSubject && matchesDifficulty && matchesBloom && matchesStatus;
     });
   }, [questions, searchQuery, selectedSubject, selectedDifficulty, selectedBloom, selectedStatus]);
-
   const handleOpenEdit = (q) => {
     setEditingQuestion(q);
     setEditTitle(q.title);
     setEditStem(q.question);
     setEditExplanation(q.explanation);
   };
-
   const handleSaveEdit = () => {
     if (!editingQuestion) return;
     updateQuestion(editingQuestion.id, {
@@ -87,7 +75,6 @@ export const QuestionBankPage = () => {
     });
     setEditingQuestion(null);
   };
-
   const clearAllFilters = () => {
     setSearchQuery('');
     setSelectedSubject('All');
@@ -95,10 +82,9 @@ export const QuestionBankPage = () => {
     setSelectedBloom('All');
     setSelectedStatus('All');
   };
-
   return (
     <div className="space-y-6">
-      {/* Top Header */}
+      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
         <div>
           <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
@@ -109,7 +95,6 @@ export const QuestionBankPage = () => {
             Curriculum repository with search, multi-faceted filtering, and local demonstration review triage.
           </p>
         </div>
-
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
@@ -126,8 +111,7 @@ export const QuestionBankPage = () => {
           </NavLink>
         </div>
       </div>
-
-      {/* Filter and Search Bar */}
+      {}
       <Card className="p-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-4">
@@ -138,7 +122,6 @@ export const QuestionBankPage = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-
           <div className="md:col-span-2">
             <Select
               value={selectedSubject}
@@ -152,7 +135,6 @@ export const QuestionBankPage = () => {
               <option value="Operating Systems">Operating Systems</option>
             </Select>
           </div>
-
           <div className="md:col-span-2">
             <Select
               value={selectedDifficulty}
@@ -164,7 +146,6 @@ export const QuestionBankPage = () => {
               <option value="Hard">Hard</option>
             </Select>
           </div>
-
           <div className="md:col-span-2">
             <Select
               value={selectedBloom}
@@ -178,7 +159,6 @@ export const QuestionBankPage = () => {
               <option value="Evaluate">Evaluate</option>
             </Select>
           </div>
-
           <div className="md:col-span-2">
             <Select
               value={selectedStatus}
@@ -192,8 +172,7 @@ export const QuestionBankPage = () => {
             </Select>
           </div>
         </div>
-
-        {/* Filter tags active indicator */}
+        {}
         {(searchQuery || selectedSubject !== 'All' || selectedDifficulty !== 'All' || selectedBloom !== 'All' || selectedStatus !== 'All') && (
           <div className="flex items-center justify-between pt-3 mt-3 border-t border-slate-800 text-xs">
             <div className="flex items-center gap-2 text-slate-400">
@@ -208,8 +187,7 @@ export const QuestionBankPage = () => {
           </div>
         )}
       </Card>
-
-      {/* Questions List */}
+      {}
       {filteredQuestions.length === 0 ? (
         <EmptyState
           icon={Layers}
@@ -242,17 +220,14 @@ export const QuestionBankPage = () => {
                     <Badge variant="auto" size="xs">Diff: {q.difficulty}</Badge>
                     <Badge variant="auto" size="xs">{q.status}</Badge>
                   </div>
-
                   <h3 className="text-sm font-bold text-slate-100">{q.title}</h3>
                   <p className="text-xs text-slate-300 leading-relaxed">{q.question}</p>
-
                   {q.codeSnippet && (
                     <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-emerald-300/90 overflow-x-auto max-h-36">
                       <pre><code>{q.codeSnippet}</code></pre>
                     </div>
                   )}
-
-                  {/* Options List Preview */}
+                  {}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                     {q.options.map((opt) => (
                       <div
@@ -271,8 +246,7 @@ export const QuestionBankPage = () => {
                     ))}
                   </div>
                 </div>
-
-                {/* Right Action Column */}
+                {}
                 <div className="flex md:flex-col gap-2 shrink-0 border-t md:border-t-0 md:border-l border-slate-800 pt-3 md:pt-0 md:pl-4 justify-end">
                   <Button
                     variant="outline"
@@ -282,7 +256,6 @@ export const QuestionBankPage = () => {
                   >
                     Details
                   </Button>
-
                   <NavLink to={`/app/auditor?id=${q.id}`}>
                     <Button
                       variant="ghost"
@@ -293,7 +266,6 @@ export const QuestionBankPage = () => {
                       Audit
                     </Button>
                   </NavLink>
-
                   <Button
                     variant="ghost"
                     size="sm"
@@ -302,7 +274,6 @@ export const QuestionBankPage = () => {
                   >
                     Edit
                   </Button>
-
                   <div className="flex items-center gap-1.5 mt-2">
                     <Button
                       variant="primary"
@@ -314,7 +285,6 @@ export const QuestionBankPage = () => {
                     >
                       <CheckCircle2 className="w-4 h-4" />
                     </Button>
-
                     <Button
                       variant="outline"
                       size="sm"
@@ -325,7 +295,6 @@ export const QuestionBankPage = () => {
                     >
                       <AlertTriangle className="w-4 h-4" />
                     </Button>
-
                     <Button
                       variant="danger"
                       size="sm"
@@ -343,8 +312,7 @@ export const QuestionBankPage = () => {
           ))}
         </div>
       )}
-
-      {/* Inspect Detail Modal */}
+      {}
       {inspectQuestion && (
         <Modal
           isOpen={!!inspectQuestion}
@@ -359,13 +327,11 @@ export const QuestionBankPage = () => {
               <Badge variant="auto">Difficulty: {inspectQuestion.difficulty}</Badge>
               <Badge variant="auto">Status: {inspectQuestion.status}</Badge>
             </div>
-
             <div>
               <p className="font-bold text-slate-300 mb-1">Title & Prompt:</p>
               <p className="text-sm font-semibold text-slate-100">{inspectQuestion.title}</p>
               <p className="text-xs text-slate-300 mt-1">{inspectQuestion.question}</p>
             </div>
-
             {inspectQuestion.codeSnippet && (
               <div>
                 <p className="font-bold text-slate-300 mb-1 flex items-center gap-1">
@@ -376,7 +342,6 @@ export const QuestionBankPage = () => {
                 </div>
               </div>
             )}
-
             <div>
               <p className="font-bold text-slate-300 mb-2">Options:</p>
               <div className="space-y-1.5">
@@ -395,7 +360,6 @@ export const QuestionBankPage = () => {
                 ))}
               </div>
             </div>
-
             <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
               <p className="font-bold text-slate-300 mb-1">Pedagogical Explanation:</p>
               <p className="text-slate-400 leading-relaxed">{inspectQuestion.explanation}</p>
@@ -403,7 +367,6 @@ export const QuestionBankPage = () => {
                 Source: {inspectQuestion.sourceEvidence}
               </p>
             </div>
-
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
               <NavLink to={`/app/auditor?id=${inspectQuestion.id}`}>
                 <Button variant="outline" size="sm" leftIcon={ShieldCheck}>
@@ -417,8 +380,7 @@ export const QuestionBankPage = () => {
           </div>
         </Modal>
       )}
-
-      {/* Edit Question Modal */}
+      {}
       {editingQuestion && (
         <Modal
           isOpen={!!editingQuestion}
@@ -432,7 +394,6 @@ export const QuestionBankPage = () => {
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
             />
-
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold text-slate-300">Question Stem</label>
               <textarea
@@ -442,7 +403,6 @@ export const QuestionBankPage = () => {
                 onChange={(e) => setEditStem(e.target.value)}
               />
             </div>
-
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold text-slate-300">Explanation</label>
               <textarea
@@ -452,7 +412,6 @@ export const QuestionBankPage = () => {
                 onChange={(e) => setEditExplanation(e.target.value)}
               />
             </div>
-
             <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
               <Button variant="ghost" size="sm" onClick={() => setEditingQuestion(null)}>
                 Cancel

@@ -25,13 +25,11 @@ import {
   MOCK_REVIEW_VELOCITY
 } from '../data/mockAnalytics';
 import { useAssessments } from '../context/AssessmentContext';
-
 export const AnalyticsPage = () => {
   const { stats } = useAssessments();
-
   return (
     <div className="space-y-6">
-      {/* Page Header */}
+      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
         <div>
           <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
@@ -42,7 +40,6 @@ export const AnalyticsPage = () => {
             Pedagogical cognitive leveling distributions, pass/rejection velocity, and curriculum domain coverage.
           </p>
         </div>
-
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-amber-300">
             <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
@@ -50,8 +47,7 @@ export const AnalyticsPage = () => {
           </div>
         </div>
       </div>
-
-      {/* Top Level Metric Summary Strip */}
+      {}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4">
           <div className="flex justify-between items-start">
@@ -67,7 +63,6 @@ export const AnalyticsPage = () => {
             </div>
           </div>
         </Card>
-
         <Card className="p-4">
           <div className="flex justify-between items-start">
             <div>
@@ -80,7 +75,6 @@ export const AnalyticsPage = () => {
             </div>
           </div>
         </Card>
-
         <Card className="p-4">
           <div className="flex justify-between items-start">
             <div>
@@ -93,7 +87,6 @@ export const AnalyticsPage = () => {
             </div>
           </div>
         </Card>
-
         <Card className="p-4">
           <div className="flex justify-between items-start">
             <div>
@@ -107,10 +100,9 @@ export const AnalyticsPage = () => {
           </div>
         </Card>
       </div>
-
-      {/* Row 1: Generation Trends & Bloom's Taxonomy Distribution */}
+      {}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Trend Area Chart (7 cols) */}
+        {}
         <Card className="lg:col-span-7">
           <CardHeader>
             <div>
@@ -144,8 +136,7 @@ export const AnalyticsPage = () => {
             </ResponsiveContainer>
           </div>
         </Card>
-
-        {/* Bloom's Level Distribution (5 cols) */}
+        {}
         <Card className="lg:col-span-5">
           <CardHeader>
             <div>
@@ -172,10 +163,9 @@ export const AnalyticsPage = () => {
           </div>
         </Card>
       </div>
-
-      {/* Row 2: Subject Breakdown & Review Velocity */}
+      {}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Subject Breakdown (7 cols) */}
+        {}
         <Card className="lg:col-span-7">
           <CardHeader>
             <div>
@@ -199,8 +189,7 @@ export const AnalyticsPage = () => {
             </ResponsiveContainer>
           </div>
         </Card>
-
-        {/* Review Velocity by Day (5 cols) */}
+        {}
         <Card className="lg:col-span-5">
           <CardHeader>
             <div>

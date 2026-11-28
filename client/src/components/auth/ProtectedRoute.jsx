@@ -1,13 +1,21 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { Loader2 } from 'lucide-react';
 
 export const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#070a13] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
-    // Redirect to login with state to allow return after demo login
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

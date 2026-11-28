@@ -1,368 +1,399 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useParams, useNavigate, NavLink } from 'react-router-dom';
 import {
-  Sparkles,
   FileText,
+  Save,
   CheckCircle2,
+  Clock,
+  ArrowLeft,
+  Tag,
   AlertCircle,
-  Code2,
-  Copy,
+  Loader2,
   Check,
-  RefreshCw,
-  Info,
-  ShieldCheck,
-  ChevronRight
+  Plus
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { Select } from '../components/ui/Select';
 import { Badge } from '../components/ui/Badge';
-import { SAMPLE_NOTE_TEMPLATES, INITIAL_QUESTIONS } from '../data/mockAssessments';
-import { useAssessments } from '../context/AssessmentContext';
+import { documentApi } from '../services/documentApi.js';
 
 export const StudioPage = () => {
-  const { showToast } = useAssessments();
+  const { documentId } = useParams();
+  const navigate = useNavigate();
 
-  // Left panel form states
-  const [docTitle, setDocTitle] = useState('Python Functions & Memory Model — Module 3');
-  const [subject, setSubject] = useState('Python');
-  const [notes, setNotes] = useState(SAMPLE_NOTE_TEMPLATES.python);
-  const [questionCount, setQuestionCount] = useState('5');
-  const [difficulty, setDifficulty] = useState('Medium');
-  const [bloomLevel, setBloomLevel] = useState('Analyze');
-  const [questionType, setQuestionType] = useState('MCQ');
+  const [doc, setDoc] = useState(null);
+  const [loading, setLoading] = useState(!!documentId);
+  const [title, setTitle] = useState('Untitled Educational Document');
+  const [subject, setSubject] = useState('');
+  const [topic, setTopic] = useState('');
+  const [content, setContent] = useState('');
+  const [learningObjectives, setLearningObjectives] = useState('');
+  const [tags, setTags] = useState([]);
+  const [tagInput, setTagInput] = useState('');
+  const [status, setStatus] = useState('draft');
+  const [version, setVersion] = useState(1);
 
-  // Preview panel states
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [previewQuestions, setPreviewQuestions] = useState(INITIAL_QUESTIONS.slice(0, 3));
-  const [copiedId, setCopiedId] = useState(null);
-  const [generationNotice, setGenerationNotice] = useState(null);
+  const [saveStatus, setSaveStatus] = useState('Saved');
+  const [errorMessage, setErrorMessage] = useState(null);
+  const [conflictWarning, setConflictWarning] = useState(false);
 
-  // Subject quick loader
-  const handleSubjectChange = (newSubject) => {
-    setSubject(newSubject);
-    const key = newSubject.toLowerCase().replace(' ', '');
-    if (SAMPLE_NOTE_TEMPLATES[key]) {
-      setNotes(SAMPLE_NOTE_TEMPLATES[key]);
-      setDocTitle(`${newSubject} Core Concepts — Module 1`);
+  const isInitialLoad = useRef(true);
+  const isSaving = useRef(false);
+  const lastSavedState = useRef('');
+
+  const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+  const charCount = content.length;
+
+  useEffect(() => {
+    async function fetchDoc() {
+      if (!documentId) {
+        setLoading(false);
+        return;
+      }
+      try {
+        const fetched = await documentApi.getById(documentId);
+        setDoc(fetched);
+        setTitle(fetched.title || '');
+        setSubject(fetched.subject || '');
+        setTopic(fetched.topic || '');
+        setContent(fetched.content || '');
+        setLearningObjectives(fetched.learning_objectives || '');
+        setTags(fetched.tags || []);
+        setStatus(fetched.status || 'draft');
+        setVersion(fetched.version || 1);
+
+        lastSavedState.current = JSON.stringify({
+          title: fetched.title,
+          subject: fetched.subject,
+          topic: fetched.topic,
+          content: fetched.content,
+          learningObjectives: fetched.learning_objectives,
+          tags: fetched.tags,
+          status: fetched.status
+        });
+      } catch (err) {
+        setErrorMessage(err.message || 'Failed to load document');
+      } finally {
+        setLoading(false);
+        isInitialLoad.current = false;
+      }
     }
-  };
+    fetchDoc();
+  }, [documentId]);
 
-  const loadSampleTemplate = () => {
-    const key = subject.toLowerCase().replace(' ', '');
-    if (SAMPLE_NOTE_TEMPLATES[key]) {
-      setNotes(SAMPLE_NOTE_TEMPLATES[key]);
-      showToast(`Loaded sample curriculum notes for ${subject}`, 'info');
-    }
-  };
+  const saveDocument = useCallback(
+    async (isManual = false, overrideStatus = null) => {
+      if (isSaving.current) return;
 
-  const handleGenerateClick = () => {
-    setIsGenerating(true);
-    setGenerationNotice(null);
-
-    setTimeout(() => {
-      setIsGenerating(false);
-      // Filter or load realistic sample questions for this subject
-      const matching = INITIAL_QUESTIONS.filter(q => q.subject.toLowerCase() === subject.toLowerCase());
-      const selected = matching.length > 0 ? matching : INITIAL_QUESTIONS.slice(0, 3);
-      setPreviewQuestions(selected);
-
-      // Honest explanation for Phase 1
-      setGenerationNotice({
-        type: 'info',
-        text: "Preview loaded from sample assessment repository. Live Google Gemini 1.5/2.0 API generation with custom note extraction will connect in Phase 3."
+      const targetStatus = overrideStatus || status;
+      const currentState = JSON.stringify({
+        title,
+        subject,
+        topic,
+        content,
+        learningObjectives,
+        tags,
+        status: targetStatus
       });
-      showToast('Loaded assessment preview for review', 'success');
-    }, 600);
+
+      if (!isManual && currentState === lastSavedState.current) {
+        return;
+      }
+
+      setSaveStatus('Saving');
+      setErrorMessage(null);
+      isSaving.current = true;
+
+      try {
+        if (!doc && !documentId) {
+          const created = await documentApi.create({
+            title: title.trim() || 'Untitled Educational Document',
+            subject,
+            topic,
+            content,
+            learningObjectives,
+            tags,
+            status: targetStatus
+          });
+          setDoc(created);
+          setVersion(created.version);
+          setStatus(created.status);
+          lastSavedState.current = JSON.stringify({
+            title: created.title,
+            subject: created.subject,
+            topic: created.topic,
+            content: created.content,
+            learningObjectives: created.learning_objectives,
+            tags: created.tags,
+            status: created.status
+          });
+          setSaveStatus('Saved');
+          navigate(`/app/studio/${created.id}`, { replace: true });
+        } else {
+          const currentId = doc ? doc.id : documentId;
+          const updated = await documentApi.update(currentId, {
+            title: title.trim() || 'Untitled Educational Document',
+            subject,
+            topic,
+            content,
+            learningObjectives,
+            tags,
+            status: targetStatus,
+            version
+          });
+          setDoc(updated);
+          setVersion(updated.version);
+          setStatus(updated.status);
+          setConflictWarning(false);
+          lastSavedState.current = JSON.stringify({
+            title: updated.title,
+            subject: updated.subject,
+            topic: updated.topic,
+            content: updated.content,
+            learningObjectives: updated.learning_objectives,
+            tags: updated.tags,
+            status: updated.status
+          });
+          setSaveStatus('Saved');
+        }
+      } catch (err) {
+        if (err.status === 409 || err.code === 'VERSION_CONFLICT') {
+          setConflictWarning(true);
+          setSaveStatus('Save failed');
+          setErrorMessage('Version conflict: this document was modified elsewhere. Your unsaved changes are preserved below.');
+        } else {
+          setSaveStatus('Save failed');
+          setErrorMessage(err.message || 'Failed to save document');
+        }
+      } finally {
+        isSaving.current = false;
+      }
+    },
+    [doc, documentId, title, subject, topic, content, learningObjectives, tags, status, version, navigate]
+  );
+
+  useEffect(() => {
+    if (isInitialLoad.current) {
+      if (!documentId) isInitialLoad.current = false;
+      return;
+    }
+
+    const currentState = JSON.stringify({
+      title,
+      subject,
+      topic,
+      content,
+      learningObjectives,
+      tags,
+      status
+    });
+
+    if (currentState !== lastSavedState.current) {
+      setSaveStatus('Unsaved changes');
+      const timer = setTimeout(() => {
+        saveDocument(false);
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [title, subject, topic, content, learningObjectives, tags, status, saveDocument, documentId]);
+
+  const handleAddTag = (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const trimmed = tagInput.trim().replace(/^,+|,+$/g, '');
+      if (trimmed && !tags.includes(trimmed) && tags.length < 10) {
+        setTags([...tags, trimmed]);
+        setTagInput('');
+      }
+    }
   };
 
-  const handleCopyQuestion = (q) => {
-    const text = `${q.question}\n\n${q.options.map(o => `${o.id}. ${o.text}`).join('\n')}\n\nCorrect Answer: ${q.answer}\nExplanation: ${q.explanation}`;
-    navigator.clipboard.writeText(text);
-    setCopiedId(q.id);
-    setTimeout(() => setCopiedId(null), 2000);
+  const handleRemoveTag = (tagToRemove) => {
+    setTags(tags.filter((t) => t !== tagToRemove));
   };
+
+  const handleMarkReady = () => {
+    if (!content.trim()) {
+      setErrorMessage('Document must contain educational content before being marked ready.');
+      return;
+    }
+    setStatus('ready');
+    saveDocument(true, 'ready');
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      {/* Studio Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
-        <div>
-          <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-            Assessment Content Studio
-            <Badge variant="teal" size="xs">Split-Panel Workspace</Badge>
-          </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Ingest course curriculum notes, configure pedagogical parameters, and preview structured assessment items.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div className="flex items-center gap-3">
+          <NavLink to="/app/documents">
+            <Button variant="ghost" size="sm" className="px-2" title="Return to Document Library">
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+          </NavLink>
+          <div>
+            <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+              Content Studio
+              <Badge variant="auto" size="xs">
+                {status}
+              </Badge>
+            </h2>
+            <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+              <span>{saveStatus}</span>
+              <span>•</span>
+              <span className="font-mono">{wordCount} words</span>
+              <span>•</span>
+              <span className="font-mono">{charCount} characters</span>
+              <span>•</span>
+              <span className="font-mono">v{version}</span>
+            </div>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
-            onClick={loadSampleTemplate}
-            leftIcon={RefreshCw}
+            onClick={() => saveDocument(true)}
+            isLoading={saveStatus === 'Saving'}
+            leftIcon={Save}
           >
-            Insert Topic Notes
+            Save Draft
           </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleGenerateClick}
-            isLoading={isGenerating}
-            leftIcon={Sparkles}
-          >
-            Generate Assessments
-          </Button>
+
+          {status !== 'ready' && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleMarkReady}
+              leftIcon={CheckCircle2}
+            >
+              Mark as Ready
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* Notice Callout */}
-      {generationNotice && (
-        <div className="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/30 text-emerald-300 text-xs flex items-start justify-between gap-3 animate-in fade-in">
-          <div className="flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-            <span>{generationNotice.text}</span>
+      {conflictWarning && (
+        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <span className="font-bold block text-amber-200">Version Conflict Detected</span>
+            {errorMessage}
           </div>
-          <button
-            onClick={() => setGenerationNotice(null)}
-            className="text-slate-400 hover:text-white text-xs font-semibold"
-          >
-            Dismiss
-          </button>
         </div>
       )}
 
-      {/* Split-Screen Workspace */}
+      {errorMessage && !conflictWarning && (
+        <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Panel: Source Content & Configurations (5 cols) */}
-        <div className="lg:col-span-5 space-y-5">
-          <Card className="p-5">
-            <CardHeader className="pb-3 mb-3">
+        <div className="lg:col-span-4 space-y-5">
+          <Card className="p-5 space-y-4">
+            <CardHeader className="pb-3 mb-1">
               <CardTitle>
                 <FileText className="w-4 h-4 text-emerald-400" />
-                Source Curriculum Input
+                Document Metadata
               </CardTitle>
-              <Badge variant="default" size="xs">Phase 1 Input Form</Badge>
             </CardHeader>
 
-            <div className="space-y-4">
-              <Input
-                label="Assessment Document Title"
-                value={docTitle}
-                onChange={(e) => setDocTitle(e.target.value)}
-                placeholder="e.g. Midterm 1: Relational Database Normalization"
+            <Input
+              label="Document Title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Asynchronous JavaScript & Promises"
+            />
+
+            <Input
+              label="Subject / Course"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="e.g. Web Engineering"
+            />
+
+            <Input
+              label="Topic"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="e.g. Event Loop"
+            />
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-semibold text-slate-300">
+                Learning Objectives
+              </label>
+              <textarea
+                rows={4}
+                className="w-full bg-slate-900/90 text-slate-100 text-xs rounded-lg border border-slate-800 p-3 leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors"
+                placeholder="What will learners understand or be able to apply after this topic?"
+                value={learningObjectives}
+                onChange={(e) => setLearningObjectives(e.target.value)}
               />
+            </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <Select
-                  label="Subject Track"
-                  value={subject}
-                  onChange={(e) => handleSubjectChange(e.target.value)}
-                >
-                  <option value="Python">Python</option>
-                  <option value="JavaScript">JavaScript</option>
-                  <option value="SQL">SQL</option>
-                  <option value="DSA">DSA</option>
-                  <option value="Operating Systems">Operating Systems</option>
-                </Select>
-
-                <Select
-                  label="Target Difficulty"
-                  value={difficulty}
-                  onChange={(e) => setDifficulty(e.target.value)}
-                >
-                  <option value="Easy">Easy (Foundational)</option>
-                  <option value="Medium">Medium (Intermediate)</option>
-                  <option value="Hard">Hard (Advanced)</option>
-                  <option value="Mixed">Mixed Tiers</option>
-                </Select>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <Select
-                  label="Question Count"
-                  value={questionCount}
-                  onChange={(e) => setQuestionCount(e.target.value)}
-                >
-                  <option value="5">5 Questions</option>
-                  <option value="10">10 Questions</option>
-                  <option value="15">15 Questions</option>
-                </Select>
-
-                <Select
-                  label="Bloom's Level"
-                  value={bloomLevel}
-                  onChange={(e) => setBloomLevel(e.target.value)}
-                >
-                  <option value="Remember">Remember</option>
-                  <option value="Understand">Understand</option>
-                  <option value="Apply">Apply</option>
-                  <option value="Analyze">Analyze</option>
-                  <option value="Evaluate">Evaluate</option>
-                  <option value="Create">Create</option>
-                </Select>
-
-                <Select
-                  label="Question Type"
-                  value={questionType}
-                  onChange={(e) => setQuestionType(e.target.value)}
-                >
-                  <option value="MCQ">MCQ</option>
-                  <option value="Debugging">Debugging</option>
-                  <option value="Mixed">Mixed</option>
-                </Select>
-              </div>
-
-              {/* Large Text Area for Notes */}
-              <div className="flex flex-col gap-1.5">
-                <div className="flex justify-between items-center">
-                  <label className="text-xs font-semibold text-slate-300">
-                    Syllabus Notes / Lecture Transcripts
-                  </label>
-                  <span className="text-[10px] text-slate-400 font-mono">
-                    {notes.length} chars
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-semibold text-slate-300">
+                Tags (Up to 10)
+              </label>
+              <Input
+                placeholder="Add a tag and press Enter..."
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={handleAddTag}
+              />
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {tags.map((t) => (
+                  <span
+                    key={t}
+                    className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700"
+                  >
+                    <Tag className="w-2.5 h-2.5 text-emerald-400" />
+                    {t}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTag(t)}
+                      className="text-slate-400 hover:text-rose-400 ml-1"
+                    >
+                      &times;
+                    </button>
                   </span>
-                </div>
-                <textarea
-                  rows={10}
-                  className="w-full bg-slate-900/90 text-slate-100 text-xs font-mono rounded-lg border border-slate-800 p-3 leading-relaxed focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-colors"
-                  placeholder="Paste lecture markdown, textbook concepts, or learning outcomes here..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
+                ))}
               </div>
-
-              <Button
-                variant="primary"
-                size="md"
-                className="w-full"
-                onClick={handleGenerateClick}
-                isLoading={isGenerating}
-                leftIcon={Sparkles}
-              >
-                Generate Assessment Batch
-              </Button>
             </div>
           </Card>
         </div>
 
-        {/* Right Panel: Assessment Preview (7 cols) */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between pb-2">
-            <div>
-              <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-                Assessment Item Preview
-                <span className="text-xs font-normal text-slate-400">
-                  ({previewQuestions.length} items rendered)
-                </span>
-              </h3>
-              <p className="text-xs text-slate-400">
-                Generated items with distractor choices, key explanations, and grounding citations.
-              </p>
+        <div className="lg:col-span-8">
+          <Card className="p-5 flex flex-col min-h-[640px]">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+              <span className="text-xs font-semibold text-slate-200">
+                Educational Source Material
+              </span>
+              <div className="flex items-center gap-3 text-xs text-slate-400">
+                <span>{wordCount} words</span>
+                <span>{charCount} / 50,000 chars</span>
+              </div>
             </div>
-            <Badge variant="emerald" size="xs">Sample Dataset</Badge>
-          </div>
 
-          {previewQuestions.map((q, idx) => (
-            <Card key={q.id} className="p-5 border-slate-800 hover:border-slate-700 transition-all">
-              <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800/80 mb-3">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                    Item {idx + 1}
-                  </span>
-                  <Badge variant="auto" size="xs">{q.subject}</Badge>
-                  <Badge variant="auto" size="xs">Bloom: {q.bloomLevel}</Badge>
-                  <Badge variant="auto" size="xs">{q.difficulty}</Badge>
-                </div>
-                
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleCopyQuestion(q)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-                    title="Copy question text and answer key"
-                  >
-                    {copiedId === q.id ? (
-                      <Check className="w-4 h-4 text-emerald-400" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </button>
-                  <Badge variant="auto" size="xs">{q.status}</Badge>
-                </div>
-              </div>
-
-              {/* Title & Question Stem */}
-              <h4 className="text-xs font-bold text-slate-200 mb-1">{q.title}</h4>
-              <p className="text-sm text-slate-100 font-medium leading-relaxed mb-3">
-                {q.question}
-              </p>
-
-              {/* Code Snippet if present */}
-              {q.codeSnippet && (
-                <div className="mb-4 rounded-lg bg-slate-950 border border-slate-800 overflow-hidden font-mono text-xs">
-                  <div className="bg-slate-900/90 px-3 py-1.5 border-b border-slate-800 flex items-center justify-between text-slate-400 text-[11px]">
-                    <span className="flex items-center gap-1.5">
-                      <Code2 className="w-3.5 h-3.5 text-teal-400" /> Snippet Context
-                    </span>
-                    <span className="text-[10px] text-slate-400">Read-only</span>
-                  </div>
-                  <pre className="p-3 text-emerald-300/90 overflow-x-auto leading-relaxed">
-                    <code>{q.codeSnippet}</code>
-                  </pre>
-                </div>
-              )}
-
-              {/* MCQ Options */}
-              <div className="space-y-2 mb-4">
-                {q.options.map((opt) => {
-                  const isCorrect = opt.id === q.answer;
-                  return (
-                    <div
-                      key={opt.id}
-                      className={`p-2.5 rounded-lg border text-xs flex items-center justify-between ${
-                        isCorrect
-                          ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200 font-semibold'
-                          : 'bg-slate-900/60 border-slate-800 text-slate-300'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`w-5 h-5 rounded flex items-center justify-center font-mono text-[11px] ${
-                            isCorrect
-                              ? 'bg-emerald-500 text-slate-950 font-bold'
-                              : 'bg-slate-800 text-slate-400'
-                          }`}
-                        >
-                          {opt.id}
-                        </span>
-                        <span>{opt.text}</span>
-                      </div>
-                      {isCorrect && (
-                        <div className="flex items-center gap-1 text-[11px] text-emerald-400 font-semibold">
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Correct Key</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Explanation & Source Grounding */}
-              <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/80 space-y-2 text-xs">
-                <div>
-                  <span className="font-semibold text-slate-300">Explanation: </span>
-                  <span className="text-slate-400">{q.explanation}</span>
-                </div>
-                <div className="pt-2 border-t border-slate-800/60 flex items-center gap-2 text-[11px] text-slate-400">
-                  <span className="font-medium text-teal-400">Grounding Evidence:</span>
-                  <span className="italic truncate">{q.sourceEvidence}</span>
-                </div>
-              </div>
-            </Card>
-          ))}
+            <textarea
+              className="w-full flex-1 min-h-[540px] bg-slate-950/70 text-slate-100 font-mono text-xs rounded-lg border border-slate-800 p-4 leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors resize-y"
+              placeholder="Draft lecture notes, programming concept explanations, syllabus summaries, code snippets, and review references here..."
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+            />
+          </Card>
         </div>
       </div>
     </div>

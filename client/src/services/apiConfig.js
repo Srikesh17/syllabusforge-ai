@@ -6,7 +6,4 @@ export const isProduction = (typeof import.meta !== 'undefined' && import.meta.e
   ? import.meta.env.PROD
   : false;
 
-/**
- * Utility to simulate network latency for realistic UX feedback
- */
 export const simulateDelay = (ms = 400) => new Promise(resolve => setTimeout(resolve, ms));

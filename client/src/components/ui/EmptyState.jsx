@@ -1,7 +1,6 @@
 import React from 'react';
 import { HelpCircle } from 'lucide-react';
 import { Button } from './Button';
-
 export const EmptyState = ({
   icon: Icon = HelpCircle,
   title = 'No items found',

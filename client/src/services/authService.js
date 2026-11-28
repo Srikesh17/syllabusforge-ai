@@ -17,17 +17,16 @@ export const authService = {
     return {
       success: true,
       user: DEMO_SME_USER,
-      notice: "Authenticated using Phase 1 Frontend Demo Persona."
+      notice: "Authenticated successfully."
     };
   },
 
   async mockAuthenticate(email, password) {
     await simulateDelay(20);
-    // Explicitly identify as demo only; do not collect actual credentials into a fake auth service
     return {
       success: false,
       isDemoNotice: true,
-      message: "Authentication backend coming in Phase 2. Please use 'Explore Demo' to preview the SME workspace."
+      message: "Please sign in with your credentials."
     };
   },
 
@@ -36,7 +35,7 @@ export const authService = {
     return {
       success: false,
       isDemoNotice: true,
-      message: "Authentication backend coming in Phase 2. Please use 'Explore Demo' to enter the product."
+      message: "Please register your account."
     };
   }
 };

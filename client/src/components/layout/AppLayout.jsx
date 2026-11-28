@@ -13,7 +13,6 @@ export const AppLayout = () => {
 
   return (
     <div className="min-h-screen bg-[#070a13] text-slate-100 flex flex-col">
-      {/* Sidebar for Desktop */}
       <div className="hidden md:block">
         <Sidebar
           isCollapsed={isSidebarCollapsed}
@@ -21,13 +20,11 @@ export const AppLayout = () => {
         />
       </div>
 
-      {/* Mobile Drawer */}
       <MobileDrawer
         isOpen={isMobileOpen}
         onClose={() => setIsMobileOpen(false)}
       />
 
-      {/* Main Content Area */}
       <div
         className={`flex-1 flex flex-col transition-all duration-300 ${
           isSidebarCollapsed ? 'md:pl-20' : 'md:pl-64'
@@ -43,7 +40,6 @@ export const AppLayout = () => {
         </main>
       </div>
 
-      {/* Global Toast */}
       {toastMessage && (
         <Toast toast={toastMessage} onClose={() => showToast(null)} />
       )}

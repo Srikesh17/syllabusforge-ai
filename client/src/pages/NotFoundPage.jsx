@@ -2,7 +2,6 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { AlertCircle, Home, ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/Button';
-
 export const NotFoundPage = () => {
   return (
     <div className="min-h-screen bg-[#070a13] text-slate-100 flex flex-col items-center justify-center p-6 text-center">

@@ -1,83 +1,91 @@
-# SyllabusForge AI — Agentic Content & Assessment Auditor
+# SyllabusForge AI — Assessment Generator & Quality Auditor
 
 > **Generate Smarter. Audit Better. Teach Faster.**
 
-SyllabusForge AI is an enterprise-grade agentic assessment engineering platform built for educators, curriculum directors, and technical Subject Matter Experts (SMEs). It transforms raw lecture notes, syllabus transcripts, and course materials into rigorous, Bloom's Taxonomy-aligned assessments, validates them with multi-dimensional AI quality auditing, and accelerates human-in-the-loop SME review workflows.
+SyllabusForge AI is an educational assessment platform designed for educators, curriculum directors, and technical subject matter experts. It enables educators to author, organize, and manage technical educational content, validate quality through structured auditing, and prepare assessments for institutional learning systems.
 
 ---
 
-## 🎯 Current Status: Phase 1 of 7 — Frontend Foundation Complete
+## 🎯 Current Status: Phase 2 of 7 Complete
 
-Phase 1 delivers the full interactive, multi-page frontend prototype deployed to Vercel with zero production compromises. Real backend authentication, PostgreSQL, Google Gemini API, and Generator–Critic multi-agent audit loops will follow in subsequent phases.
-
-*All data in Phase 1 is labeled clearly as sample/demo content. Real passwords and sensitive keys are never handled or stored.*
-
----
-
-## 🚀 Live Demo & Screenshots
-
-- **Live URL:** [https://syllabusforge-ai.vercel.app](https://syllabusforge-ai.vercel.app) *(or your deployed Vercel URL)*
-
-### Visual Tour
-| View | Description |
-| :--- | :--- |
-| **Landing Page** | High-converting B2B SaaS landing page with workflow illustration, feature spotlights, and clear CTAs. |
-| **SME Dashboard** | Executive view of generated questions, approval rates, cognitive distribution, and pipeline stages. |
-| **Content Studio** | Dual-pane workspace: input course notes & parameters on the left; view structured question previews on the right. |
-| **Question Bank** | Centralized catalog with search, multi-faceted filtering, detail modals, and interactive approval triage. |
-| **AI Auditor** | Diagnostic quality cockpit scoring questions across 5 dimensions with severity flags and remediation advice. |
-| **Analytics** | Interactive Recharts visualizations mapping question throughput, Bloom's level balance, and review velocity. |
+Phase 2 establishes the full-stack foundation:
+- **Express REST API:** Layered backend architecture with routes, controllers, services, repositories, and middleware.
+- **PostgreSQL Database:** Relational database integration with migrations for users, profiles, educational documents, and audit activity.
+- **Secure Authentication:** Real user registration, login, logout, and session restoration with bcrypt password hashing, HttpOnly JWT cookies, and CSRF protection.
+- **Educational Document Management:** Document library and Content Studio for authoring lecture notes, syllabus modules, and course concepts with autosave, optimistic concurrency versioning, search, filtering, and duplication.
+- **Real Database Dashboard:** Live document metrics, recent documents, and user audit trail.
+- **Zero Frontend Announcements:** Cleaned of all development-phase notices, placeholder claims, and fake metrics.
+- **Comment-Free Source Code:** Clean, maintainable codebase conforming to strict professional standards.
 
 ---
 
 ## 🛠️ Technology Stack
 
+### Frontend
 - **Framework:** React 18 with Vite
-- **Language:** JavaScript (ESM, JSX)
-- **Styling:** Tailwind CSS (Dark navy `#0b0f19` / charcoal, emerald `#10b981` & teal `#14b8a6` accents)
-- **Navigation:** React Router DOM v6 (declarative nested routes & protected shells)
+- **Styling:** Tailwind CSS (Dark navy `#070a13`, emerald & teal accents)
+- **Routing:** React Router DOM v6
 - **Icons:** Lucide React
-- **Data Visualization:** Recharts
 - **Forms & Validation:** React Hook Form + Zod
-- **State Management:** React Context API (`AuthContext`, `AssessmentContext`) with optional local persistence
-- **Hosting:** Vercel (with SPA route rewrite configuration)
+- **Data Visualization:** Recharts
+- **State Management:** React Context API + Centralized API client
+
+### Backend
+- **Runtime:** Node.js (v20+ / v22 LTS)
+- **Server Framework:** Express.js
+- **Database Driver:** `pg` (PostgreSQL client pool)
+- **Security:** `bcrypt`, `jsonwebtoken`, `helmet`, `cors`, `cookie-parser`, `express-rate-limit`
+- **Validation:** Zod schemas
+- **Testing:** Node.js native test runner + Supertest
+
+### Database & Deployment
+- **Database:** Supabase PostgreSQL
+- **Frontend Hosting:** Vercel
+- **Backend Hosting:** Render
 
 ---
 
 ## 📂 Project Architecture
 
 ```
-syllabusforge-ai/
+SyllabusForge AI/
 ├── client/                     # Vite + React Frontend Application
 │   ├── public/                 # Static assets & favicons
 │   ├── src/
-│   │   ├── assets/             # Brand logos & badges
-│   │   ├── components/         # Reusable design system & domain components
-│   │   │   ├── auth/           # Login & Signup forms with validation
-│   │   │   ├── layout/         # AppLayout, Sidebar, Topbar, MobileDrawer
-│   │   │   ├── dashboard/      # Stat cards, activity feed, pipeline view
-│   │   │   ├── studio/         # Note editor, selectors, question preview
-│   │   │   ├── questions/      # Question bank table, filters, detail modals
-│   │   │   ├── auditor/        # Diagnostic scorecard, finding cards, action buttons
-│   │   │   ├── analytics/      # Recharts visualizations
-│   │   │   └── ui/             # Reusable UI system (Button, Badge, Card, Modal, etc.)
-│   │   ├── context/            # AuthContext and AssessmentContext
-│   │   ├── data/               # Realistic seed datasets (Python, JS, SQL, DSA)
-│   │   ├── hooks/              # Custom React hooks
-│   │   ├── pages/              # Route view components
-│   │   ├── services/           # Decoupled API service abstractions
+│   │   ├── components/         # Reusable UI & layout components
+│   │   ├── context/            # AuthContext (session management)
+│   │   ├── pages/              # Landing, Login, Signup, Dashboard, Documents, Studio, Profile
+│   │   ├── services/           # apiClient, authApi, userApi, documentApi, dashboardApi
 │   │   ├── App.jsx             # Top-level routing
-│   │   ├── main.jsx            # Entry point
-│   │   └── index.css           # Tailwind directives
+│   │   ├── index.css           # Tailwind directives & dark scrollbars
+│   │   └── main.jsx            # Entry point
 │   ├── package.json
-│   ├── vite.config.js
-│   └── vercel.json             # SPA deep-linking rewrites
-├── docs/
+│   ├── vercel.json             # SPA deep-linking rewrites
+│   └── vite.config.js          # Chunking & Vite config
+├── server/                     # Express.js REST API
+│   ├── src/
+│   │   ├── config/             # db.js (PostgreSQL pool), env.js (Zod environment config)
+│   │   ├── controllers/        # auth, user, document, dashboard controllers
+│   │   ├── middleware/         # auth, admin, csrf, validate, error, rateLimit middleware
+│   │   ├── repositories/       # Parameterized SQL data access layer
+│   │   ├── routes/             # auth, user, document, dashboard, health routes
+│   │   ├── services/           # Core domain logic, hashing, versioning, activity logging
+│   │   ├── utils/              # ApiError, ApiResponse, jwt, cookies
+│   │   ├── validators/         # Zod schemas for auth, users, and documents
+│   │   ├── app.js              # Express application assembly
+│   │   └── index.js            # Server listener & graceful shutdown
+│   ├── tests/                  # Integration test suite (Supertest)
+│   └── package.json
+├── database/                   # Database Migrations
+│   ├── migrations/             # 001_users, 002_user_profiles, 003_documents, 004_user_activity
+│   └── migrate.js              # Safe transaction-wrapped migration runner
+├── docs/                       # Engineering Documentation
+│   ├── API.md                  # Complete API reference & schemas
+│   ├── ARCHITECTURE.md         # Full-stack system architecture
+│   ├── DATABASE.md             # PostgreSQL schema, indexing & Supabase guide
+│   ├── DEPLOYMENT.md           # Vercel, Render & Supabase deployment walkthrough
 │   ├── PRD.md                  # Product Requirements Document
-│   ├── ARCHITECTURE.md         # Frontend & Planned Backend Architecture
 │   └── ROADMAP.md              # 7-Phase Strategic Roadmap
-├── vercel.json                 # Root deployment config
-├── .gitignore
 └── README.md
 ```
 
@@ -85,83 +93,63 @@ syllabusforge-ai/
 
 ## 💻 Local Development Setup
 
-### Prerequisites
-- Node.js 18.x or 20.x+
+### 1. Prerequisites
+- Node.js 20.x or 22.x+
 - npm 9.x+
+- PostgreSQL database (local or Supabase connection string)
 
-### Quick Start
+### 2. Database Migrations
+```bash
+export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/syllabusforge"
+node database/migrate.js
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/syllabusforge-ai.git
-   cd syllabusforge-ai/client
-   ```
+### 3. Start the Backend API
+```bash
+cd server
+cp .env.example .env
+npm install
+npm run dev
+```
+The server will run on `http://localhost:3001`.
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
-
-4. **Open in browser:**
-   Navigate to `http://localhost:5173`
-
-5. **Build for production:**
-   ```bash
-   npm run build
-   ```
-   The production build artifacts will be output to `client/dist`.
+### 4. Start the Frontend Client
+```bash
+cd client
+cp .env.example .env
+npm install
+npm run dev
+```
+Open `http://localhost:5173` in your browser.
 
 ---
 
-## 🚢 Vercel Deployment Instructions
+## 🧪 Testing
 
-### Option 1: Automatic Deployment via Git
-1. Push this repository to GitHub.
-2. In your Vercel Dashboard, click **Add New Project** and import the repository.
-3. Configure the Project Settings:
-   - **Framework Preset:** `Vite`
-   - **Root Directory:** `client`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-4. Click **Deploy**. Vercel will build and assign a production URL.
-5. The bundled `vercel.json` ensures that nested client routes (`/app/dashboard`, `/app/studio`, etc.) reload without 404 errors.
+### Backend Integration Tests (Supertest)
+Runs 29 comprehensive tests verifying registration, login, JWT cookies, CSRF protection, document CRUD, optimistic concurrency, user isolation, and dashboard statistics:
+```bash
+cd server
+npm test
+```
 
-### Option 2: Manual Deployment via Vercel CLI
+### Frontend Tests
 ```bash
 cd client
-npm install -g vercel
-vercel
-# Follow prompts, set Root to current directory, output to 'dist'
+npm test
+```
+
+### Production Build Verification
+```bash
+cd client
+npm run build
 ```
 
 ---
 
-## 📋 Features Implemented in Phase 1
+## 🚢 Deployment
 
-- [x] **Hero & Landing Experience (`/`):** SaaS product showcase, feature architecture breakdown, 5-step workflow overview, and SME testimonial metrics.
-- [x] **Accessible Sign-up & Login (`/signup`, `/login`):** React Hook Form + Zod schema validation, password visibility toggles, strength indicators, and "Explore Demo" instant access.
-- [x] **Responsive App Shell:** Collapsible desktop sidebar, status topbar, mobile slide-out drawer, and notification alerts.
-- [x] **SME Dashboard (`/app/dashboard`):** Real-time question pipeline metrics, approval ratios, difficulty distribution chart, and recent activity logs.
-- [x] **Content Studio (`/app/studio`):** Split-screen authoring interface with subject selectors (Python, JS, SQL, DSA, OS), Bloom's taxonomy tags, question count, and interactive demo preview loader.
-- [x] **Question Bank (`/app/questions`):** Search, multi-facet filtering (subject, difficulty, Bloom's level, status), question detail inspector, and interactive Approve/Reject actions with local persistence.
-- [x] **AI Auditor (`/app/auditor`):** 5-pillar diagnostic quality evaluation (Consistency, Grounding, Distractors, Clarity, Bloom's Alignment), severity badges, and human triage actions.
-- [x] **Analytics Hub (`/app/analytics`):** Recharts-driven cognitive balance distribution, approval trends, and reviewer throughput.
-- [x] **Profile & Demo Management (`/app/profile`):** SME profile inspector with editable display metadata and demo-mode status badge.
-- [x] **Custom 404 & Empty States:** Graceful handling of invalid routes and empty filter queries.
-
----
-
-## 🔮 What's Next in Phase 2
-In **Phase 2**, we will build the real backend infrastructure:
-- Express.js REST API with modular routers.
-- PostgreSQL relational database managed with Prisma ORM.
-- Secure JWT authentication with HttpOnly cookies.
-- Real database persistence replacing client-side mock states.
+Detailed instructions for Vercel, Render, and Supabase are provided in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
 

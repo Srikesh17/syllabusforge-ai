@@ -1,5 +1,4 @@
 import React, { forwardRef } from 'react';
-
 export const Input = forwardRef(({
   label,
   error,
@@ -12,7 +11,6 @@ export const Input = forwardRef(({
   ...props
 }, ref) => {
   const inputId = id || props.name || Math.random().toString(36).substring(7);
-
   return (
     <div className="w-full flex flex-col gap-1.5">
       {label && (
@@ -56,5 +54,4 @@ export const Input = forwardRef(({
     </div>
   );
 });
-
 Input.displayName = 'Input';

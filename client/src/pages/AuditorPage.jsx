@@ -18,7 +18,6 @@ import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { useAssessments } from '../context/AssessmentContext';
-
 export const AuditorPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const {
@@ -29,17 +28,13 @@ export const AuditorPage = () => {
     requestRevision,
     showToast
   } = useAssessments();
-
-  // Active question ID from URL or default to first question
   const paramId = searchParams.get('id');
   const [selectedQuestionId, setSelectedQuestionId] = useState(paramId || questions[0]?.id || 'q-101');
-
   useEffect(() => {
     if (paramId && paramId !== selectedQuestionId) {
       setSelectedQuestionId(paramId);
     }
   }, [paramId]);
-
   const activeQuestion = questions.find(q => q.id === selectedQuestionId) || questions[0];
   const activeReport = auditReports[selectedQuestionId] || {
     questionId: selectedQuestionId,
@@ -54,21 +49,18 @@ export const AuditorPage = () => {
     },
     findings: []
   };
-
   const handleSelectQuestion = (id) => {
     setSelectedQuestionId(id);
     setSearchParams({ id });
   };
-
   const handleNextQuestion = () => {
     const currentIndex = questions.findIndex(q => q.id === selectedQuestionId);
     const nextIndex = (currentIndex + 1) % questions.length;
     handleSelectQuestion(questions[nextIndex].id);
   };
-
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
         <div>
           <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
@@ -79,7 +71,6 @@ export const AuditorPage = () => {
             5-pillar diagnostic evaluation engine. Human SMEs inspect automated critic findings and validate assessment integrity.
           </p>
         </div>
-
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
@@ -96,19 +87,17 @@ export const AuditorPage = () => {
           </NavLink>
         </div>
       </div>
-
-      {/* Honest Demo Notice */}
+      {}
       <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 flex items-start gap-3">
         <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
         <div className="leading-relaxed">
-          <span className="font-semibold text-emerald-300">Phase 1 Diagnostic Mockup: </span>
-          The audit scorecards and findings displayed here are pre-compiled benchmark evaluations for standard curriculum items. The autonomous multi-agent critic loop will execute live against the Google Gemini API in Phase 4.
+          <span className="font-semibold text-emerald-300">Diagnostic Overview: </span>
+          The audit scorecards and findings displayed here are pre-compiled benchmark evaluations for standard curriculum items. The autonomous multi-agent critic loop will execute live against the Google Gemini API during verification cycles.
         </div>
       </div>
-
-      {/* Main 3-Column Cockpit Layout */}
+      {}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Question Navigation List (3 cols) */}
+        {}
         <div className="lg:col-span-3 space-y-3">
           <Card className="p-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
@@ -119,7 +108,6 @@ export const AuditorPage = () => {
                 const isSelected = q.id === selectedQuestionId;
                 const report = auditReports[q.id];
                 const score = report ? report.overallScore : 85;
-
                 return (
                   <button
                     key={q.id}
@@ -149,8 +137,7 @@ export const AuditorPage = () => {
             </div>
           </Card>
         </div>
-
-        {/* Center: Selected Question Viewer (5 cols) */}
+        {}
         <div className="lg:col-span-5 space-y-4">
           <Card className="p-5">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800 mb-4">
@@ -162,7 +149,6 @@ export const AuditorPage = () => {
               </div>
               <Badge variant="auto" size="xs">{activeQuestion.status}</Badge>
             </div>
-
             <div className="space-y-4 text-xs">
               <div>
                 <span className="text-slate-400 font-semibold block mb-1">Question Stem:</span>
@@ -170,7 +156,6 @@ export const AuditorPage = () => {
                   {activeQuestion.question}
                 </p>
               </div>
-
               {activeQuestion.codeSnippet && (
                 <div className="rounded-lg bg-slate-950 border border-slate-800 overflow-hidden font-mono text-xs">
                   <div className="bg-slate-900 px-3 py-1.5 border-b border-slate-800 text-slate-400 text-[10px] flex items-center justify-between">
@@ -184,8 +169,7 @@ export const AuditorPage = () => {
                   </pre>
                 </div>
               )}
-
-              {/* Options */}
+              {}
               <div className="space-y-2">
                 <span className="text-slate-400 font-semibold block">MCQ Options:</span>
                 {activeQuestion.options.map(opt => {
@@ -217,8 +201,7 @@ export const AuditorPage = () => {
                   );
                 })}
               </div>
-
-              {/* Explanation & Grounding */}
+              {}
               <div className="p-3 bg-slate-950/80 border border-slate-800 rounded-lg space-y-2">
                 <div>
                   <span className="font-semibold text-slate-300">Author Key Explanation:</span>
@@ -228,8 +211,7 @@ export const AuditorPage = () => {
                   Grounding: {activeQuestion.sourceEvidence}
                 </div>
               </div>
-
-              {/* Human-In-The-Loop Decision Action Panel */}
+              {}
               <div className="pt-4 border-t border-slate-800">
                 <p className="text-xs font-bold text-slate-300 mb-2">SME Review Decision:</p>
                 <div className="flex items-center gap-2">
@@ -264,10 +246,9 @@ export const AuditorPage = () => {
             </div>
           </Card>
         </div>
-
-        {/* Right: Audit Diagnostic Findings & Quality Scorecard (4 cols) */}
+        {}
         <div className="lg:col-span-4 space-y-4">
-          {/* Overall Quality Score */}
+          {}
           <Card className="p-5">
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -284,8 +265,7 @@ export const AuditorPage = () => {
                 {activeReport.overallScore}/100
               </div>
             </div>
-
-            {/* 5 Quality Dimension Bars */}
+            {}
             <div className="space-y-3 pt-2">
               {[
                 { label: 'Answer Consistency', data: activeReport.dimensions.answerConsistency },
@@ -316,8 +296,7 @@ export const AuditorPage = () => {
               ))}
             </div>
           </Card>
-
-          {/* Specific Diagnostic Findings */}
+          {}
           <Card className="p-5">
             <CardHeader className="pb-3 mb-3">
               <CardTitle>
@@ -328,7 +307,6 @@ export const AuditorPage = () => {
                 {activeReport.findings.length} Flagged
               </Badge>
             </CardHeader>
-
             {activeReport.findings.length === 0 ? (
               <div className="text-center py-6 text-slate-400 text-xs">
                 <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />

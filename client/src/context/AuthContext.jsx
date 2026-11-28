@@ -1,42 +1,53 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { DEMO_SME_USER, authService } from '../services/authService';
+import { authApi } from '../services/authApi.js';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem('syllabusforge_demo_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-
-  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user) {
-      sessionStorage.setItem('syllabusforge_demo_user', JSON.stringify(user));
-    } else {
-      sessionStorage.removeItem('syllabusforge_demo_user');
+    async function restoreSession() {
+      try {
+        const data = await authApi.getMe();
+        if (data && data.user) {
+          setUser(data.user);
+        } else {
+          setUser(null);
+        }
+      } catch (err) {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
     }
-  }, [user]);
+    restoreSession();
+  }, []);
 
-  const loginAsDemo = async () => {
-    setLoading(true);
-    const result = await authService.loginAsDemo();
-    setUser(result.user);
-    setLoading(false);
-    return result;
+  const login = async (credentials) => {
+    const data = await authApi.login(credentials);
+    setUser(data.user);
+    return data.user;
   };
 
-  const logout = () => {
-    setUser(null);
+  const register = async (userData) => {
+    const data = await authApi.register(userData);
+    setUser(data.user);
+    return data.user;
   };
 
-  const updateProfile = (name, department) => {
-    setUser(prev => prev ? { ...prev, name: name || prev.name, department: department || prev.department } : null);
+  const logout = async () => {
+    try {
+      await authApi.logout();
+    } catch (err) {
+    } finally {
+      setUser(null);
+    }
+  };
+
+  const updateUserState = (updatedFields) => {
+    setUser((prev) => (prev ? { ...prev, ...updatedFields } : null));
   };
 
   return (
@@ -44,11 +55,11 @@ export const AuthProvider = ({ children }) => {
       value={{
         user,
         isAuthenticated: !!user,
-        isDemoUser: user?.isDemo || false,
         loading,
-        loginAsDemo,
+        login,
+        register,
         logout,
-        updateProfile
+        updateUserState
       }}
     >
       {children}

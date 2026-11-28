@@ -14,7 +14,6 @@ export const assessmentService = {
         }
       }
     } catch {
-      // Fallback if localStorage is disabled or corrupted
     }
     return INITIAL_QUESTIONS;
   },
@@ -25,7 +24,6 @@ export const assessmentService = {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
       }
     } catch {
-      // LocalStorage error handling
     }
   },
 

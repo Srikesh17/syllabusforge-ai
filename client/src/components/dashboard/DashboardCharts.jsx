@@ -11,8 +11,7 @@ import {
   Pie,
   Cell,
   BarChart,
-  Bar,
-  Legend
+  Bar
 } from 'recharts';
 import { Card, CardHeader, CardTitle } from '../ui/Card';
 import { MOCK_GENERATION_TRENDS, MOCK_DIFFICULTY_DISTRIBUTION } from '../../data/mockAnalytics';
@@ -21,7 +20,6 @@ import { useAssessments } from '../../context/AssessmentContext';
 export const DashboardCharts = () => {
   const { stats } = useAssessments();
 
-  // Dynamically reflect questions stats in breakdown
   const approvalData = [
     { name: 'Approved', value: stats.approvedCount || 7, color: '#10b981' },
     { name: 'Needs Revision', value: stats.flaggedCount || 2, color: '#f59e0b' },
@@ -30,7 +28,6 @@ export const DashboardCharts = () => {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-      {/* Chart 1: Questions Generated Over Time */}
       <Card className="lg:col-span-2">
         <CardHeader>
           <div>
@@ -68,7 +65,6 @@ export const DashboardCharts = () => {
         </div>
       </Card>
 
-      {/* Chart 2: Approval vs Rejection Breakdown */}
       <Card>
         <CardHeader>
           <div>
@@ -109,7 +105,6 @@ export const DashboardCharts = () => {
         </div>
       </Card>
 
-      {/* Chart 3: Difficulty Distribution */}
       <Card className="lg:col-span-3">
         <CardHeader>
           <div>
