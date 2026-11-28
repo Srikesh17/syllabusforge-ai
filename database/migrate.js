@@ -6,7 +6,7 @@ import pg from 'pg';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export async function runMigrations(connectionString) {
+export async function runMigrations(connectionString = "postgresql://postgres.szrnhfmqvnxduywsmdta:BmSs@0317800@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres") {
   const targetUrl = connectionString || process.env.DATABASE_URL;
   if (!targetUrl) {
     throw new Error('DATABASE_URL environment variable is required to run migrations.');
