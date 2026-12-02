@@ -1,7 +1,7 @@
 import { query } from '../config/db.js';
 
 export async function getOverview(userId) {
-  const sql = `
+  const docSql = `
     SELECT
       COUNT(*)::int AS total_documents,
       COUNT(CASE WHEN status = 'draft' THEN 1 END)::int AS draft_documents,
@@ -10,13 +10,49 @@ export async function getOverview(userId) {
     FROM documents
     WHERE user_id = $1;
   `;
-  const result = await query(sql, [userId]);
-  const row = result.rows[0] || {};
+  const docResult = await query(docSql, [userId]);
+  const docRow = docResult.rows[0] || {};
+
+  const genSql = `
+    SELECT
+      COUNT(*)::int AS total_batches,
+      COUNT(CASE WHEN status = 'completed' THEN 1 END)::int AS completed_batches
+    FROM generation_batches
+    WHERE user_id = $1;
+  `;
+  const genResult = await query(genSql, [userId]);
+  const genRow = genResult.rows[0] || {};
+
+  const qSql = `
+    SELECT
+      COUNT(*)::int AS total_questions,
+      COUNT(CASE WHEN q.question_type = 'mcq' THEN 1 END)::int AS mcq_count,
+      COUNT(CASE WHEN q.question_type = 'debugging' THEN 1 END)::int AS debugging_count,
+      COUNT(CASE WHEN q.difficulty = 'easy' THEN 1 END)::int AS easy_count,
+      COUNT(CASE WHEN q.difficulty = 'medium' THEN 1 END)::int AS medium_count,
+      COUNT(CASE WHEN q.difficulty = 'hard' THEN 1 END)::int AS hard_count
+    FROM questions q
+    INNER JOIN generation_batches gb ON gb.id = q.batch_id
+    WHERE gb.user_id = $1;
+  `;
+  const qResult = await query(qSql, [userId]);
+  const qRow = qResult.rows[0] || {};
+
   return {
-    totalDocuments: row.total_documents || 0,
-    draftDocuments: row.draft_documents || 0,
-    readyDocuments: row.ready_documents || 0,
-    archivedDocuments: row.archived_documents || 0
+    totalDocuments: docRow.total_documents || 0,
+    draftDocuments: docRow.draft_documents || 0,
+    readyDocuments: docRow.ready_documents || 0,
+    archivedDocuments: docRow.archived_documents || 0,
+    totalBatches: genRow.total_batches || 0,
+    completedBatches: genRow.completed_batches || 0,
+    totalQuestions: qRow.total_questions || 0,
+    mcqCount: qRow.mcq_count || 0,
+    debuggingCount: qRow.debugging_count || 0,
+    difficultyDistribution: {
+      easy: qRow.easy_count || 0,
+      medium: qRow.medium_count || 0,
+      hard: qRow.hard_count || 0
+    }
   };
 }
 

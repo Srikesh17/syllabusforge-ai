@@ -4,6 +4,8 @@ import {
   LayoutDashboard,
   Sparkles,
   FileText,
+  Layers,
+  History,
   User,
   LogOut,
   X,
@@ -32,6 +34,8 @@ export const MobileDrawer = ({ isOpen, onClose }) => {
     { name: 'Dashboard', path: '/app/dashboard', icon: LayoutDashboard },
     { name: 'Content Studio', path: '/app/studio', icon: Sparkles },
     { name: 'Documents', path: '/app/documents', icon: FileText },
+    { name: 'Question Bank', path: '/app/questions', icon: Layers },
+    { name: 'Generation History', path: '/app/generations', icon: History },
     { name: 'Profile', path: '/app/profile', icon: User }
   ];
 

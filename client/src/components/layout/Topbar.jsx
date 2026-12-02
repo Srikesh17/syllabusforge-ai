@@ -11,11 +11,16 @@ export const Topbar = ({ onToggleMobile }) => {
     if (location.pathname.startsWith('/app/studio')) {
       return 'Content Studio';
     }
+    if (location.pathname.startsWith('/app/generations')) {
+      return 'Generation History';
+    }
     switch (location.pathname) {
       case '/app/dashboard':
         return 'Educator Dashboard';
       case '/app/documents':
         return 'Document Library';
+      case '/app/questions':
+        return 'Question Bank';
       case '/app/profile':
         return 'Educator Profile';
       default:

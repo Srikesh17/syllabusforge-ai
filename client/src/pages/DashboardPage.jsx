@@ -3,19 +3,25 @@ import { NavLink } from 'react-router-dom';
 import {
   FileText,
   FileCheck,
-  FileClock,
-  Archive,
+  Sparkles,
+  Layers,
   Plus,
   ArrowRight,
   Clock,
-  Loader2
+  Loader2,
+  History
 } from 'lucide-react';
 import {
   PieChart,
   Pie,
   Cell,
   Tooltip,
-  ResponsiveContainer
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid
 } from 'recharts';
 import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -30,7 +36,13 @@ export const DashboardPage = () => {
     totalDocuments: 0,
     draftDocuments: 0,
     readyDocuments: 0,
-    archivedDocuments: 0
+    archivedDocuments: 0,
+    totalBatches: 0,
+    completedBatches: 0,
+    totalQuestions: 0,
+    mcqCount: 0,
+    debuggingCount: 0,
+    difficultyDistribution: { easy: 0, medium: 0, hard: 0 }
   });
   const [recentDocs, setRecentDocs] = useState([]);
   const [activity, setActivity] = useState([]);
@@ -44,7 +56,9 @@ export const DashboardPage = () => {
           dashboardApi.getRecentDocuments(),
           dashboardApi.getActivity()
         ]);
-        setOverview(overviewData || { totalDocuments: 0, draftDocuments: 0, readyDocuments: 0, archivedDocuments: 0 });
+        if (overviewData) {
+          setOverview(overviewData);
+        }
         setRecentDocs(recentData || []);
         setActivity(activityData || []);
       } catch (err) {
@@ -56,11 +70,17 @@ export const DashboardPage = () => {
     loadDashboardData();
   }, []);
 
-  const chartData = [
-    { name: 'Ready', value: overview.readyDocuments, color: '#10b981' },
-    { name: 'Draft', value: overview.draftDocuments, color: '#f59e0b' },
-    { name: 'Archived', value: overview.archivedDocuments, color: '#64748b' }
+  const typeChartData = [
+    { name: 'MCQ', value: overview.mcqCount || 0, color: '#38bdf8' },
+    { name: 'Debugging', value: overview.debuggingCount || 0, color: '#a855f7' }
   ].filter((item) => item.value > 0);
+
+  const difficultyData = [
+    { name: 'Easy', count: overview.difficultyDistribution?.easy || 0 },
+    { name: 'Medium', count: overview.difficultyDistribution?.medium || 0 },
+    { name: 'Hard', count: overview.difficultyDistribution?.hard || 0 }
+  ];
+  const hasDifficultyData = difficultyData.some((d) => d.count > 0);
 
   const formatActivityText = (act) => {
     switch (act.event_type) {
@@ -84,6 +104,12 @@ export const DashboardPage = () => {
         return `Deleted document "${act.metadata?.title || 'Untitled'}"`;
       case 'document_duplicated':
         return `Duplicated document "${act.metadata?.title || 'Untitled'}"`;
+      case 'generation_completed':
+        return `Generated ${act.metadata?.generatedCount || 0} questions for "${act.metadata?.assessmentTitle || 'Assessment'}"`;
+      case 'generation_failed':
+        return `Generation failed for "${act.metadata?.assessmentTitle || 'Assessment'}"`;
+      case 'generation_insufficient_source':
+        return `Insufficient source material for "${act.metadata?.assessmentTitle || 'Assessment'}"`;
       default:
         return act.event_type.replace(/_/g, ' ');
     }
@@ -105,14 +131,14 @@ export const DashboardPage = () => {
             Welcome back, {user?.fullName || 'Educator'}
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Overview of your educational curriculum documents and recent authoring activity.
+            Overview of your educational documents, generated assessments, and authoring activity.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <NavLink to="/app/documents">
             <Button variant="outline" size="sm">
-              View Document Library
+              Document Library
             </Button>
           </NavLink>
           <NavLink to="/app/studio">
@@ -126,11 +152,13 @@ export const DashboardPage = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-400">Total Documents</p>
+            <p className="text-xs font-semibold text-slate-400">Educational Documents</p>
             <p className="text-2xl font-black text-slate-100 font-mono mt-1">
               {overview.totalDocuments}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">Educational source files</p>
+            <p className="text-[11px] text-emerald-400 mt-1">
+              {overview.readyDocuments} ready for generation
+            </p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
             <FileText className="w-6 h-6" />
@@ -139,43 +167,126 @@ export const DashboardPage = () => {
 
         <Card className="p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-400">Ready for Assessment</p>
-            <p className="text-2xl font-black text-emerald-400 font-mono mt-1">
-              {overview.readyDocuments}
+            <p className="text-xs font-semibold text-slate-400">Generation Batches</p>
+            <p className="text-2xl font-black text-teal-400 font-mono mt-1">
+              {overview.totalBatches}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">Verified source material</p>
+            <p className="text-[11px] text-slate-400 mt-1">
+              {overview.completedBatches} completed batches
+            </p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center border border-teal-500/20">
+            <History className="w-6 h-6" />
+          </div>
+        </Card>
+
+        <Card className="p-5 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-slate-400">Generated Questions</p>
+            <p className="text-2xl font-black text-sky-400 font-mono mt-1">
+              {overview.totalQuestions}
+            </p>
+            <p className="text-[11px] text-slate-400 mt-1">
+              {overview.mcqCount} MCQs • {overview.debuggingCount} Debugging
+            </p>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center border border-sky-500/20">
+            <Layers className="w-6 h-6" />
+          </div>
+        </Card>
+
+        <Card className="p-5 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-slate-400">Ready Documents</p>
+            <p className="text-2xl font-black text-slate-100 font-mono mt-1">
+              {overview.readyDocuments}
+            </p>
+            <p className="text-[11px] text-slate-400 mt-1">
+              {overview.draftDocuments} drafts in progress
+            </p>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center border border-slate-700">
             <FileCheck className="w-6 h-6" />
           </div>
         </Card>
-
-        <Card className="p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-semibold text-slate-400">Draft Documents</p>
-            <p className="text-2xl font-black text-amber-400 font-mono mt-1">
-              {overview.draftDocuments}
-            </p>
-            <p className="text-[11px] text-slate-400 mt-1">Currently in progress</p>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
-            <FileClock className="w-6 h-6" />
-          </div>
-        </Card>
-
-        <Card className="p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-semibold text-slate-400">Archived Documents</p>
-            <p className="text-2xl font-black text-slate-400 font-mono mt-1">
-              {overview.archivedDocuments}
-            </p>
-            <p className="text-[11px] text-slate-400 mt-1">Retained in storage</p>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center border border-slate-700">
-            <Archive className="w-6 h-6" />
-          </div>
-        </Card>
       </div>
+
+      {(typeChartData.length > 0 || hasDifficultyData) && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {typeChartData.length > 0 && (
+            <Card className="lg:col-span-5 p-5">
+              <CardHeader className="pb-2 mb-2">
+                <CardTitle>Question Type Distribution</CardTitle>
+              </CardHeader>
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={typeChartData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={45}
+                      outerRadius={65}
+                      paddingAngle={4}
+                      dataKey="value"
+                    >
+                      {typeChartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#0f172a',
+                        borderColor: '#334155',
+                        borderRadius: '8px',
+                        fontSize: '12px'
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex justify-center gap-4 text-xs pt-2 border-t border-slate-800">
+                {typeChartData.map((item) => (
+                  <div key={item.name} className="flex items-center gap-1.5">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full"
+                      style={{ backgroundColor: item.color }}
+                    />
+                    <span className="text-slate-400">{item.name}:</span>
+                    <span className="font-semibold text-slate-200">{item.value}</span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {hasDifficultyData && (
+            <Card className="lg:col-span-7 p-5">
+              <CardHeader className="pb-2 mb-2">
+                <CardTitle>Generated Questions by Difficulty</CardTitle>
+              </CardHeader>
+              <div className="h-48 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={difficultyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <XAxis dataKey="name" stroke="#64748b" tick={{ fontSize: 12 }} />
+                    <YAxis stroke="#64748b" tick={{ fontSize: 11 }} allowDecimals={false} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#0f172a',
+                        borderColor: '#334155',
+                        borderRadius: '8px',
+                        fontSize: '12px'
+                      }}
+                    />
+                    <Bar dataKey="count" fill="#10b981" radius={[6, 6, 0, 0]} name="Questions" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 space-y-6">
@@ -231,7 +342,7 @@ export const DashboardPage = () => {
 
                     <NavLink to={`/app/studio/${doc.id}`}>
                       <Button variant="ghost" size="sm">
-                        Edit
+                        Open in Studio
                       </Button>
                     </NavLink>
                   </div>
@@ -242,53 +353,6 @@ export const DashboardPage = () => {
         </div>
 
         <div className="lg:col-span-4 space-y-6">
-          {chartData.length > 0 && (
-            <Card className="p-5">
-              <CardHeader className="pb-2 mb-2">
-                <CardTitle>Document Status Breakdown</CardTitle>
-              </CardHeader>
-              <div className="h-44 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={chartData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={45}
-                      outerRadius={65}
-                      paddingAngle={4}
-                      dataKey="value"
-                    >
-                      {chartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#0f172a',
-                        borderColor: '#334155',
-                        borderRadius: '8px',
-                        fontSize: '12px'
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="flex justify-center gap-4 text-xs pt-2 border-t border-slate-800">
-                {chartData.map((item) => (
-                  <div key={item.name} className="flex items-center gap-1.5">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full"
-                      style={{ backgroundColor: item.color }}
-                    />
-                    <span className="text-slate-400">{item.name}:</span>
-                    <span className="font-semibold text-slate-200">{item.value}</span>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
-
           <Card className="p-5">
             <CardHeader className="pb-3 mb-3">
               <CardTitle>Recent Activity</CardTitle>

@@ -13,7 +13,19 @@ const envSchema = z.object({
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   COOKIE_SECURE: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
   COOKIE_SAMESITE: z.enum(['lax', 'strict', 'none']).default('lax'),
-  DOCUMENT_MAX_CONTENT_LENGTH: z.coerce.number().default(50000)
+  DOCUMENT_MAX_CONTENT_LENGTH: z.coerce.number().default(50000),
+  GEMINI_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+  GEMINI_TIMEOUT_MS: z.coerce.number().default(60000),
+  GENERATOR_MAX_QUESTIONS: z.coerce.number().default(10),
+  GENERATOR_MAX_SOURCE_LENGTH: z.coerce.number().default(30000),
+  GENERATOR_MAX_INPUT_TOKENS: z.coerce.number().default(16000),
+  GENERATOR_MAX_OUTPUT_TOKENS: z.coerce.number().default(8192),
+  GENERATOR_RATE_LIMIT_PER_MINUTE: z.coerce.number().default(3),
+  GENERATOR_DAILY_BATCH_LIMIT: z.coerce.number().default(20),
+  GENERATOR_MAX_CONCURRENT_JOBS: z.coerce.number().default(2),
+  GENERATOR_MAX_REPAIR_ATTEMPTS: z.coerce.number().default(1),
+  GENERATOR_GLOBAL_DAILY_TOKEN_LIMIT: z.coerce.number().default(200000)
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -10,6 +10,8 @@ import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import documentRoutes from './routes/document.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
+import generationRoutes from './routes/generation.routes.js';
+import questionRoutes from './routes/question.routes.js';
 import healthRoutes from './routes/health.routes.js';
 
 export function createApp() {
@@ -35,6 +37,8 @@ export function createApp() {
   app.use('/api/users', userRoutes);
   app.use('/api/documents', documentRoutes);
   app.use('/api/dashboard', dashboardRoutes);
+  app.use('/api/generations', generationRoutes);
+  app.use('/api/questions', questionRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

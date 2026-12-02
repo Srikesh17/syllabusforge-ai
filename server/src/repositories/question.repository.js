@@ -1,0 +1,184 @@
+import { query } from '../config/db.js';
+
+export async function insertQuestionsBatch(dbClient, batchId, questions) {
+  const runner = dbClient || { query };
+  const inserted = [];
+
+  for (let i = 0; i < questions.length; i++) {
+    const q = questions[i];
+    const position = i + 1;
+
+    const questionData =
+      q.type === 'mcq'
+        ? {
+            options: q.options,
+            correctOptionId: q.correctOptionId
+          }
+        : {
+            language: q.language,
+            buggyCode: q.buggyCode,
+            expectedBehavior: q.expectedBehavior,
+            bugDescription: q.bugDescription,
+            correctedCode: q.correctedCode
+          };
+
+    const sql = `
+      INSERT INTO questions (
+        batch_id, question_type, question_text, difficulty, bloom_level,
+        topic, tags, question_data, explanation, source_evidence, status, position
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'generated', $11)
+      RETURNING id, batch_id, question_type, question_text, difficulty, bloom_level,
+                topic, tags, question_data, explanation, source_evidence, status, position,
+                created_at, updated_at;
+    `;
+
+    const result = await runner.query(sql, [
+      batchId,
+      q.type,
+      q.question,
+      q.difficulty,
+      q.bloomLevel,
+      q.topic || '',
+      q.tags || [],
+      JSON.stringify(questionData),
+      q.explanation,
+      JSON.stringify(q.sourceEvidence),
+      position
+    ]);
+
+    inserted.push(result.rows[0]);
+  }
+
+  return inserted;
+}
+
+export async function listQuestionsByBatchId(batchId, userId) {
+  const sql = `
+    SELECT q.id, q.batch_id, q.question_type, q.question_text, q.difficulty,
+           q.bloom_level, q.topic, q.tags, q.question_data, q.explanation,
+           q.source_evidence, q.status, q.position, q.created_at, q.updated_at,
+           gb.assessment_title, gss.document_title
+    FROM questions q
+    INNER JOIN generation_batches gb ON gb.id = q.batch_id
+    LEFT JOIN generation_source_snapshots gss ON gss.batch_id = gb.id
+    WHERE q.batch_id = $1 AND gb.user_id = $2
+    ORDER BY q.position ASC;
+  `;
+  const result = await query(sql, [batchId, userId]);
+  return result.rows;
+}
+
+export async function listQuestions({
+  userId,
+  search,
+  questionType,
+  difficulty,
+  bloomLevel,
+  topic,
+  batchId,
+  page = 1,
+  limit = 12,
+  sort = 'created_desc'
+}) {
+  const conditions = ['gb.user_id = $1'];
+  const values = [userId];
+  let idx = 2;
+
+  if (questionType && questionType !== 'all') {
+    conditions.push(`q.question_type = $${idx}`);
+    values.push(questionType);
+    idx++;
+  }
+
+  if (difficulty && difficulty !== 'all') {
+    conditions.push(`q.difficulty = $${idx}`);
+    values.push(difficulty);
+    idx++;
+  }
+
+  if (bloomLevel && bloomLevel !== 'all') {
+    conditions.push(`q.bloom_level = $${idx}`);
+    values.push(bloomLevel);
+    idx++;
+  }
+
+  if (topic) {
+    conditions.push(`q.topic ILIKE $${idx}`);
+    values.push(`%${topic}%`);
+    idx++;
+  }
+
+  if (batchId) {
+    conditions.push(`q.batch_id = $${idx}`);
+    values.push(batchId);
+    idx++;
+  }
+
+  if (search) {
+    conditions.push(`(q.question_text ILIKE $${idx} OR q.topic ILIKE $${idx} OR q.explanation ILIKE $${idx})`);
+    values.push(`%${search}%`);
+    idx++;
+  }
+
+  const whereClause = conditions.join(' AND ');
+
+  const countSql = `
+    SELECT COUNT(*)::int AS total
+    FROM questions q
+    INNER JOIN generation_batches gb ON gb.id = q.batch_id
+    WHERE ${whereClause};
+  `;
+  const countResult = await query(countSql, values);
+  const total = countResult.rows[0]?.total || 0;
+
+  const sortMap = {
+    created_desc: 'q.created_at DESC, q.position ASC',
+    created_asc: 'q.created_at ASC, q.position ASC',
+    difficulty_asc: "CASE q.difficulty WHEN 'easy' THEN 1 WHEN 'medium' THEN 2 WHEN 'hard' THEN 3 END ASC",
+    difficulty_desc: "CASE q.difficulty WHEN 'hard' THEN 1 WHEN 'medium' THEN 2 WHEN 'easy' THEN 3 END ASC"
+  };
+  const orderBy = sortMap[sort] || 'q.created_at DESC, q.position ASC';
+
+  const offset = (page - 1) * limit;
+  const selectSql = `
+    SELECT q.id, q.batch_id, q.question_type, q.question_text, q.difficulty,
+           q.bloom_level, q.topic, q.tags, q.question_data, q.explanation,
+           q.source_evidence, q.status, q.position, q.created_at, q.updated_at,
+           gb.assessment_title, gss.document_title
+    FROM questions q
+    INNER JOIN generation_batches gb ON gb.id = q.batch_id
+    LEFT JOIN generation_source_snapshots gss ON gss.batch_id = gb.id
+    WHERE ${whereClause}
+    ORDER BY ${orderBy}
+    LIMIT $${idx} OFFSET $${idx + 1};
+  `;
+
+  const rowsResult = await query(selectSql, [...values, limit, offset]);
+
+  return {
+    questions: rowsResult.rows,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit)
+    }
+  };
+}
+
+export async function findQuestionById(questionId, userId) {
+  const sql = `
+    SELECT q.id, q.batch_id, q.question_type, q.question_text, q.difficulty,
+           q.bloom_level, q.topic, q.tags, q.question_data, q.explanation,
+           q.source_evidence, q.status, q.position, q.created_at, q.updated_at,
+           gb.assessment_title, gb.document_id, gb.document_version,
+           gss.document_title, gss.source_sections
+    FROM questions q
+    INNER JOIN generation_batches gb ON gb.id = q.batch_id
+    LEFT JOIN generation_source_snapshots gss ON gss.batch_id = gb.id
+    WHERE q.id = $1 AND gb.user_id = $2;
+  `;
+  const result = await query(sql, [questionId, userId]);
+  return result.rows[0] || null;
+}

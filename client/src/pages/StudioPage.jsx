@@ -4,25 +4,30 @@ import {
   FileText,
   Save,
   CheckCircle2,
-  Clock,
   ArrowLeft,
   Tag,
   AlertCircle,
   Loader2,
-  Check,
-  Plus
+  ExternalLink
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { Select } from '../components/ui/Select';
 import { Badge } from '../components/ui/Badge';
+import { GenerationConfig } from '../components/studio/GenerationConfig';
+import { GenerationProgress } from '../components/studio/GenerationProgress';
+import { MCQCard } from '../components/questions/MCQCard';
+import { DebuggingCard } from '../components/questions/DebuggingCard';
 import { documentApi } from '../services/documentApi.js';
+import { generationApi } from '../services/generationApi.js';
 
 export const StudioPage = () => {
   const { documentId } = useParams();
   const navigate = useNavigate();
 
   const [doc, setDoc] = useState(null);
+  const [availableDocs, setAvailableDocs] = useState([]);
   const [loading, setLoading] = useState(!!documentId);
   const [title, setTitle] = useState('Untitled Educational Document');
   const [subject, setSubject] = useState('');
@@ -38,6 +43,27 @@ export const StudioPage = () => {
   const [errorMessage, setErrorMessage] = useState(null);
   const [conflictWarning, setConflictWarning] = useState(false);
 
+  const [aiAvailable, setAiAvailable] = useState(false);
+  const [genConfig, setGenConfig] = useState({
+    assessmentTitle: '',
+    questionType: 'mcq',
+    questionCount: 4,
+    typeDistribution: { mcq: 2, debugging: 2 },
+    difficulty: 'medium',
+    bloomLevel: 'apply',
+    targetAudience: 'intermediate',
+    programmingLanguage: 'python',
+    additionalInstructions: ''
+  });
+
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [genStage, setGenStage] = useState(null);
+  const [genBatch, setGenBatch] = useState(null);
+  const [genQuestions, setGenQuestions] = useState([]);
+  const [genWarnings, setGenWarnings] = useState([]);
+  const [genError, setGenError] = useState(null);
+
   const isInitialLoad = useRef(true);
   const isSaving = useRef(false);
   const lastSavedState = useRef('');
@@ -46,11 +72,27 @@ export const StudioPage = () => {
   const charCount = content.length;
 
   useEffect(() => {
+    async function init() {
+      try {
+        const [health, docsRes] = await Promise.all([
+          generationApi.checkHealth().catch(() => ({ features: { aiGeneration: false } })),
+          documentApi.list({ status: 'all', limit: 50 }).catch(() => ({ documents: [] }))
+        ]);
+        setAiAvailable(Boolean(health?.features?.aiGeneration));
+        setAvailableDocs(docsRes?.documents || []);
+      } catch {
+      }
+    }
+    init();
+  }, []);
+
+  useEffect(() => {
     async function fetchDoc() {
       if (!documentId) {
         setLoading(false);
         return;
       }
+      setLoading(true);
       try {
         const fetched = await documentApi.getById(documentId);
         setDoc(fetched);
@@ -62,6 +104,11 @@ export const StudioPage = () => {
         setTags(fetched.tags || []);
         setStatus(fetched.status || 'draft');
         setVersion(fetched.version || 1);
+
+        setGenConfig((prev) => ({
+          ...prev,
+          assessmentTitle: prev.assessmentTitle || `${fetched.title} Assessment`
+        }));
 
         lastSavedState.current = JSON.stringify({
           title: fetched.title,
@@ -84,7 +131,7 @@ export const StudioPage = () => {
 
   const saveDocument = useCallback(
     async (isManual = false, overrideStatus = null) => {
-      if (isSaving.current) return;
+      if (isSaving.current) return null;
 
       const targetStatus = overrideStatus || status;
       const currentState = JSON.stringify({
@@ -98,7 +145,7 @@ export const StudioPage = () => {
       });
 
       if (!isManual && currentState === lastSavedState.current) {
-        return;
+        return doc;
       }
 
       setSaveStatus('Saving');
@@ -130,6 +177,7 @@ export const StudioPage = () => {
           });
           setSaveStatus('Saved');
           navigate(`/app/studio/${created.id}`, { replace: true });
+          return created;
         } else {
           const currentId = doc ? doc.id : documentId;
           const updated = await documentApi.update(currentId, {
@@ -156,6 +204,7 @@ export const StudioPage = () => {
             status: updated.status
           });
           setSaveStatus('Saved');
+          return updated;
         }
       } catch (err) {
         if (err.status === 409 || err.code === 'VERSION_CONFLICT') {
@@ -166,6 +215,7 @@ export const StudioPage = () => {
           setSaveStatus('Save failed');
           setErrorMessage(err.message || 'Failed to save document');
         }
+        return null;
       } finally {
         isSaving.current = false;
       }
@@ -222,6 +272,80 @@ export const StudioPage = () => {
     saveDocument(true, 'ready');
   };
 
+  const handleGenerate = async () => {
+    setGenError(null);
+    setGenWarnings([]);
+    setGenQuestions([]);
+    setGenBatch(null);
+    setIsGenerating(true);
+    setGenStage('submitting');
+
+    try {
+      let activeDoc = doc;
+      if (!activeDoc || saveStatus === 'Unsaved changes') {
+        activeDoc = await saveDocument(true);
+        if (!activeDoc) {
+          setIsGenerating(false);
+          setGenStage(null);
+          return;
+        }
+      }
+
+      setGenStage('generating');
+
+      const requestId = crypto.randomUUID();
+      const payload = {
+        documentId: activeDoc.id,
+        requestId,
+        assessmentTitle: genConfig.assessmentTitle.trim(),
+        questionType: genConfig.questionType,
+        questionCount: Number(genConfig.questionCount),
+        typeDistribution: genConfig.questionType === 'mixed' ? genConfig.typeDistribution : undefined,
+        difficulty: genConfig.difficulty,
+        bloomLevel: genConfig.bloomLevel,
+        targetAudience: genConfig.targetAudience,
+        programmingLanguage:
+          genConfig.questionType === 'debugging' ||
+          (genConfig.questionType === 'mixed' && (genConfig.typeDistribution?.debugging || 0) > 0)
+            ? genConfig.programmingLanguage
+            : undefined,
+        additionalInstructions: genConfig.additionalInstructions
+      };
+
+      const res = await generationApi.create(payload);
+      setGenBatch(res.batch);
+      setGenQuestions(res.questions || []);
+      setGenWarnings(res.warnings || []);
+      setGenStage(null);
+    } catch (err) {
+      setGenError(err.message || 'Assessment generation failed.');
+      setGenStage(null);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleRetry = async () => {
+    if (!genBatch?.id) return;
+    setIsRetrying(true);
+    setGenError(null);
+    setGenWarnings([]);
+    setGenStage('generating');
+
+    try {
+      const res = await generationApi.retry(genBatch.id);
+      setGenBatch(res.batch);
+      setGenQuestions(res.questions || []);
+      setGenWarnings(res.warnings || []);
+      setGenStage(null);
+    } catch (err) {
+      setGenError(err.message || 'Retry failed.');
+      setGenStage(null);
+    } finally {
+      setIsRetrying(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
@@ -259,6 +383,26 @@ export const StudioPage = () => {
         </div>
 
         <div className="flex items-center gap-2">
+          {availableDocs.length > 0 && (
+            <div className="w-52 hidden md:block">
+              <Select
+                value={documentId || doc?.id || ''}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    navigate(`/app/studio/${e.target.value}`);
+                  }
+                }}
+              >
+                <option value="">Select saved document...</option>
+                {availableDocs.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.title}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+
           <Button
             variant="outline"
             size="sm"
@@ -300,12 +444,12 @@ export const StudioPage = () => {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-4 space-y-5">
+        <div className="lg:col-span-7 space-y-5">
           <Card className="p-5 space-y-4">
             <CardHeader className="pb-3 mb-1">
               <CardTitle>
                 <FileText className="w-4 h-4 text-emerald-400" />
-                Document Metadata
+                Educational Source Material
               </CardTitle>
             </CardHeader>
 
@@ -316,30 +460,45 @@ export const StudioPage = () => {
               placeholder="e.g. Asynchronous JavaScript & Promises"
             />
 
-            <Input
-              label="Subject / Course"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="e.g. Web Engineering"
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="Subject / Course"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                placeholder="e.g. Web Engineering"
+              />
 
-            <Input
-              label="Topic"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              placeholder="e.g. Event Loop"
-            />
+              <Input
+                label="Topic"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="e.g. Event Loop"
+              />
+            </div>
 
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold text-slate-300">
                 Learning Objectives
               </label>
               <textarea
-                rows={4}
-                className="w-full bg-slate-900/90 text-slate-100 text-xs rounded-lg border border-slate-800 p-3 leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors"
+                rows={2}
+                className="w-full bg-slate-900/90 text-slate-100 text-xs rounded-lg border border-slate-800 p-2.5 leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors"
                 placeholder="What will learners understand or be able to apply after this topic?"
                 value={learningObjectives}
                 onChange={(e) => setLearningObjectives(e.target.value)}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-semibold text-slate-300">
+                Source Content
+              </label>
+              <textarea
+                rows={14}
+                className="w-full bg-slate-950/70 text-slate-100 font-mono text-xs rounded-lg border border-slate-800 p-4 leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors resize-y"
+                placeholder="Draft lecture notes, programming concept explanations, syllabus summaries, and code snippets here..."
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
               />
             </div>
 
@@ -353,47 +512,75 @@ export const StudioPage = () => {
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={handleAddTag}
               />
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {tags.map((t) => (
-                  <span
-                    key={t}
-                    className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700"
-                  >
-                    <Tag className="w-2.5 h-2.5 text-emerald-400" />
-                    {t}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTag(t)}
-                      className="text-slate-400 hover:text-rose-400 ml-1"
+              {tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-1">
+                  {tags.map((t) => (
+                    <span
+                      key={t}
+                      className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700"
                     >
-                      &times;
-                    </button>
-                  </span>
-                ))}
-              </div>
+                      <Tag className="w-2.5 h-2.5 text-emerald-400" />
+                      {t}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTag(t)}
+                        className="text-slate-400 hover:text-rose-400 ml-1"
+                      >
+                        &times;
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </Card>
         </div>
 
-        <div className="lg:col-span-8">
-          <Card className="p-5 flex flex-col min-h-[640px]">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
-              <span className="text-xs font-semibold text-slate-200">
-                Educational Source Material
-              </span>
-              <div className="flex items-center gap-3 text-xs text-slate-400">
-                <span>{wordCount} words</span>
-                <span>{charCount} / 50,000 chars</span>
-              </div>
-            </div>
+        <div className="lg:col-span-5 space-y-5">
+          <GenerationConfig
+            config={genConfig}
+            onChange={setGenConfig}
+            onGenerate={handleGenerate}
+            isGenerating={isGenerating}
+            aiAvailable={aiAvailable}
+            hasUnsavedChanges={saveStatus === 'Unsaved changes' || !doc}
+            documentReady={content.trim().length >= 30 && status !== 'archived'}
+          />
 
-            <textarea
-              className="w-full flex-1 min-h-[540px] bg-slate-950/70 text-slate-100 font-mono text-xs rounded-lg border border-slate-800 p-4 leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors resize-y"
-              placeholder="Draft lecture notes, programming concept explanations, syllabus summaries, code snippets, and review references here..."
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-            />
-          </Card>
+          <GenerationProgress
+            stage={genStage}
+            status={genBatch?.status}
+            error={genError}
+            warnings={genWarnings}
+            onRetry={genBatch?.status === 'failed' ? handleRetry : null}
+            isRetrying={isRetrying}
+          />
+
+          {genQuestions.length > 0 && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-slate-100">
+                  Generated Assessment ({genQuestions.length})
+                </h3>
+                {genBatch?.id && (
+                  <NavLink
+                    to={`/app/generations/${genBatch.id}`}
+                    className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-medium"
+                  >
+                    Open Full View <ExternalLink className="w-3.5 h-3.5" />
+                  </NavLink>
+                )}
+              </div>
+
+              {genQuestions.map((q, idx) =>
+                q.question_type === 'debugging' ? (
+                  <DebuggingCard key={q.id || idx} question={q} index={idx} />
+                ) : (
+                  <MCQCard key={q.id || idx} question={q} index={idx} />
+                )
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

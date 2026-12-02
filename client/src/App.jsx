@@ -11,6 +11,9 @@ import { SignupPage } from './pages/SignupPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DocumentsPage } from './pages/DocumentsPage';
 import { StudioPage } from './pages/StudioPage';
+import { QuestionBankPage } from './pages/QuestionBankPage';
+import { GenerationHistoryPage } from './pages/GenerationHistoryPage';
+import { AssessmentDetailPage } from './pages/AssessmentDetailPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -37,6 +40,9 @@ export function App() {
               <Route path="documents" element={<DocumentsPage />} />
               <Route path="studio" element={<StudioPage />} />
               <Route path="studio/:documentId" element={<StudioPage />} />
+              <Route path="questions" element={<QuestionBankPage />} />
+              <Route path="generations" element={<GenerationHistoryPage />} />
+              <Route path="generations/:batchId" element={<AssessmentDetailPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
 
