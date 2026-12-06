@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ap-1",
+    "description": "Clean passed audit with no issues is eligible for approval",
+    "input": {
+      "activeRevision": { "id": "rev-1" },
+      "latestAuditReport": { "quality_outcome": "passed", "overall_score": 92 },
+      "auditIssues": [],
+      "issueDispositions": [],
+      "overrideNonCritical": false
+    },
+    "expectedEligible": true
+  },
+  {
+    "id": "ap-2",
+    "description": "Missing audit report blocks approval when requireCompletedAudit is true",
+    "input": {
+      "activeRevision": { "id": "rev-1" },
+      "latestAuditReport": null,
+      "auditIssues": [],
+      "issueDispositions": [],
+      "overrideNonCritical": false
+    },
+    "expectedEligible": false
+  },
+  {
+    "id": "ap-3",
+    "description": "Unresolved critical issue blocks approval",
+    "input": {
+      "activeRevision": { "id": "rev-1" },
+      "latestAuditReport": { "quality_outcome": "critical_issues", "overall_score": 45 },
+      "auditIssues": [{ "id": "iss-1", "severity": "critical" }],
+      "issueDispositions": [],
+      "overrideNonCritical": true
+    },
+    "expectedEligible": false
+  },
+  {
+    "id": "ap-4",
+    "description": "Critical issue dismissed with reason allows approval if no other blockers",
+    "input": {
+      "activeRevision": { "id": "rev-1" },
+      "latestAuditReport": { "quality_outcome": "critical_issues", "overall_score": 65 },
+      "auditIssues": [{ "id": "iss-1", "severity": "critical" }],
+      "issueDispositions": [{ "audit_issue_id": "iss-1", "disposition": "dismissed_with_reason" }],
+      "overrideNonCritical": false
+    },
+    "expectedEligible": true
+  },
+  {
+    "id": "ap-5",
+    "description": "Unresolved major issue blocks approval when override is disabled",
+    "input": {
+      "activeRevision": { "id": "rev-1" },
+      "latestAuditReport": { "quality_outcome": "needs_revision", "overall_score": 76 },
+      "auditIssues": [{ "id": "iss-2", "severity": "major" }],
+      "issueDispositions": [],
+      "overrideNonCritical": false
+    },
+    "expectedEligible": false
+  },
+  {
+    "id": "ap-6",
+    "description": "Minor issue alone produces warning but remains eligible",
+    "input": {
+      "activeRevision": { "id": "rev-1" },
+      "latestAuditReport": { "quality_outcome": "passed", "overall_score": 88 },
+      "auditIssues": [{ "id": "iss-3", "severity": "minor" }],
+      "issueDispositions": [],
+      "overrideNonCritical": false
+    },
+    "expectedEligible": true
+  }
+]

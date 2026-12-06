@@ -228,6 +228,42 @@ export const DashboardPage = () => {
         </Card>
       </div>
 
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card className="p-5 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-slate-400">Human Review Status</p>
+            <p className="text-2xl font-black text-emerald-400 font-mono mt-1">
+              {overview.reviewStatistics?.approved || 0} Approved
+            </p>
+            <p className="text-[11px] text-slate-400 mt-1">
+              {overview.reviewStatistics?.pendingReview || 0} pending • {overview.reviewStatistics?.inReview || 0} in review • {overview.reviewStatistics?.changesRequested || 0} changes requested
+            </p>
+          </div>
+          <NavLink to="/app/reviews">
+            <Button variant="outline" size="sm" rightIcon={ArrowRight}>
+              Review Queue
+            </Button>
+          </NavLink>
+        </Card>
+
+        <Card className="p-5 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-slate-400">Published & Exported</p>
+            <p className="text-2xl font-black text-sky-400 font-mono mt-1">
+              {overview.publishingStatistics?.publishedVersions || 0} Published
+            </p>
+            <p className="text-[11px] text-slate-400 mt-1">
+              {overview.publishingStatistics?.totalAssessments || 0} assessments • {overview.publishingStatistics?.completedExports || 0} exports
+            </p>
+          </div>
+          <NavLink to="/app/assessments">
+            <Button variant="outline" size="sm" rightIcon={ArrowRight}>
+              Assessments
+            </Button>
+          </NavLink>
+        </Card>
+      </div>
+
       {(typeChartData.length > 0 || hasDifficultyData) && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {typeChartData.length > 0 && (

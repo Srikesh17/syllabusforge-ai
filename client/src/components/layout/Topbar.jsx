@@ -14,6 +14,15 @@ export const Topbar = ({ onToggleMobile }) => {
     if (location.pathname.startsWith('/app/generations')) {
       return 'Generation History';
     }
+    if (location.pathname.startsWith('/app/reviews')) {
+      return 'Human Review';
+    }
+    if (location.pathname.startsWith('/app/assessments')) {
+      return 'Assessments';
+    }
+    if (location.pathname.startsWith('/app/assessment-versions')) {
+      return 'Assessment Preview';
+    }
     switch (location.pathname) {
       case '/app/dashboard':
         return 'Educator Dashboard';
@@ -23,6 +32,8 @@ export const Topbar = ({ onToggleMobile }) => {
         return 'Question Bank';
       case '/app/auditor':
         return 'AI Quality Auditor';
+      case '/app/exports':
+        return 'Export History';
       case '/app/profile':
         return 'Educator Profile';
       default:

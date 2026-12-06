@@ -73,7 +73,17 @@ export async function insertQuestionsBatch(dbClient, batchId, questions) {
       [questionRow.id, revision.id]
     );
 
+    await runner.query(
+      `INSERT INTO question_review_states (question_id, user_id, review_status)
+       SELECT $1, gb.user_id, 'pending_review'
+       FROM generation_batches gb
+       WHERE gb.id = $2
+       ON CONFLICT (question_id) DO NOTHING;`,
+      [questionRow.id, batchId]
+    );
+
     questionRow.active_revision_id = revision.id;
+    questionRow.review_status = 'pending_review';
     inserted.push(questionRow);
   }
 
@@ -87,6 +97,9 @@ export async function listQuestionsByBatchId(batchId, userId) {
            q.source_evidence, q.status, q.position, q.active_revision_id,
            q.created_at, q.updated_at,
            gb.assessment_title, gss.document_title,
+           COALESCE(qrs.review_status, 'pending_review') AS review_status,
+           qrs.approved_revision_id,
+           COALESCE(qrs.has_human_edits, FALSE) AS has_human_edits,
            ar.id AS latest_audit_report_id, ar.overall_score AS latest_audit_score,
            ar.quality_outcome AS latest_quality_outcome,
            aj.status AS latest_audit_job_status,
@@ -94,6 +107,7 @@ export async function listQuestionsByBatchId(batchId, userId) {
     FROM questions q
     INNER JOIN generation_batches gb ON gb.id = q.batch_id
     LEFT JOIN generation_source_snapshots gss ON gss.batch_id = gb.id
+    LEFT JOIN question_review_states qrs ON qrs.question_id = q.id
     LEFT JOIN LATERAL (
       SELECT id, overall_score, quality_outcome
       FROM audit_reports
@@ -123,6 +137,7 @@ export async function listQuestions({
   bloomLevel,
   topic,
   batchId,
+  reviewStatus,
   page = 1,
   limit = 12,
   sort = 'created_desc'
@@ -167,12 +182,19 @@ export async function listQuestions({
     idx++;
   }
 
+  if (reviewStatus && reviewStatus !== 'all') {
+    conditions.push(`COALESCE(qrs.review_status, 'pending_review') = $${idx}`);
+    values.push(reviewStatus);
+    idx++;
+  }
+
   const whereClause = conditions.join(' AND ');
 
   const countSql = `
     SELECT COUNT(*)::int AS total
     FROM questions q
     INNER JOIN generation_batches gb ON gb.id = q.batch_id
+    LEFT JOIN question_review_states qrs ON qrs.question_id = q.id
     WHERE ${whereClause};
   `;
   const countResult = await query(countSql, values);
@@ -193,6 +215,9 @@ export async function listQuestions({
            q.source_evidence, q.status, q.position, q.active_revision_id,
            q.created_at, q.updated_at,
            gb.assessment_title, gss.document_title,
+           COALESCE(qrs.review_status, 'pending_review') AS review_status,
+           qrs.approved_revision_id,
+           COALESCE(qrs.has_human_edits, FALSE) AS has_human_edits,
            ar.id AS latest_audit_report_id, ar.overall_score AS latest_audit_score,
            ar.quality_outcome AS latest_quality_outcome,
            aj.status AS latest_audit_job_status,
@@ -200,6 +225,7 @@ export async function listQuestions({
     FROM questions q
     INNER JOIN generation_batches gb ON gb.id = q.batch_id
     LEFT JOIN generation_source_snapshots gss ON gss.batch_id = gb.id
+    LEFT JOIN question_review_states qrs ON qrs.question_id = q.id
     LEFT JOIN LATERAL (
       SELECT id, overall_score, quality_outcome
       FROM audit_reports

@@ -15,6 +15,12 @@ import { QuestionBankPage } from './pages/QuestionBankPage';
 import { GenerationHistoryPage } from './pages/GenerationHistoryPage';
 import { AssessmentDetailPage } from './pages/AssessmentDetailPage';
 import { AuditorPage } from './pages/AuditorPage';
+import { HumanReviewPage } from './pages/HumanReviewPage';
+import { ReviewDetailPage } from './pages/ReviewDetailPage';
+import { AssessmentsPage } from './pages/AssessmentsPage';
+import { AssessmentBuilderPage } from './pages/AssessmentBuilderPage';
+import { AssessmentPreviewPage } from './pages/AssessmentPreviewPage';
+import { ExportHistoryPage } from './pages/ExportHistoryPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -45,6 +51,12 @@ export function App() {
               <Route path="generations" element={<GenerationHistoryPage />} />
               <Route path="generations/:batchId" element={<AssessmentDetailPage />} />
               <Route path="auditor" element={<AuditorPage />} />
+              <Route path="reviews" element={<HumanReviewPage />} />
+              <Route path="reviews/:questionId" element={<ReviewDetailPage />} />
+              <Route path="assessments" element={<AssessmentsPage />} />
+              <Route path="assessments/:assessmentId" element={<AssessmentBuilderPage />} />
+              <Route path="assessment-versions/:versionId/preview" element={<AssessmentPreviewPage />} />
+              <Route path="exports" element={<ExportHistoryPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
 

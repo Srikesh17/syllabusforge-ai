@@ -10,6 +10,10 @@ export class ApiResponse {
     return res.status(statusCode).json(payload);
   }
 
+  static created(res, data = null, message = null) {
+    return ApiResponse.success(res, data, 201, message);
+  }
+
   static error(res, statusCode, code, message, details = null) {
     const payload = {
       success: false,

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "hr-1",
+    "description": "Pending review transitions to in_review on start_review",
+    "previousStatus": "pending_review",
+    "action": "start_review",
+    "expectedStatus": "in_review"
+  },
+  {
+    "id": "hr-2",
+    "description": "In review transitions to approved when eligible",
+    "previousStatus": "in_review",
+    "action": "approve",
+    "expectedStatus": "approved"
+  },
+  {
+    "id": "hr-3",
+    "description": "Approved question reverts to in_review on material human_edit",
+    "previousStatus": "approved",
+    "action": "human_edit",
+    "materialChange": true,
+    "expectedStatus": "in_review"
+  },
+  {
+    "id": "hr-4",
+    "description": "Rejected question transitions to in_review on reopen",
+    "previousStatus": "rejected",
+    "action": "reopen",
+    "expectedStatus": "in_review"
+  },
+  {
+    "id": "hr-5",
+    "description": "Changes requested transitions to approved after fix",
+    "previousStatus": "changes_requested",
+    "action": "approve",
+    "expectedStatus": "approved"
+  }
+]

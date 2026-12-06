@@ -1,0 +1,75 @@
+[
+  {
+    "id": "ex-1",
+    "description": "Student projection strips MCQ correctOptionId and explanation",
+    "variant": "student",
+    "snapshot": {
+      "questionType": "mcq",
+      "questionText": "=HYPERLINK(\"http://evil\",\"Click\") What is 2+2?",
+      "difficulty": "easy",
+      "bloomLevel": "remember",
+      "topic": "Math",
+      "tags": ["math"],
+      "questionData": {
+        "options": [
+          { "id": "A", "text": "3" },
+          { "id": "B", "text": "4" },
+          { "id": "C", "text": "5" },
+          { "id": "D", "text": "6" }
+        ],
+        "correctOptionId": "B"
+      },
+      "explanation": "2+2 equals 4.",
+      "sourceEvidence": [{ "quote": "2+2=4", "sectionId": "s1" }]
+    },
+    "forbiddenFields": ["correctOptionId", "explanation", "sourceEvidence"]
+  },
+  {
+    "id": "ex-2",
+    "description": "Student projection strips debugging bugDescription and correctedCode",
+    "variant": "student",
+    "snapshot": {
+      "questionType": "debugging",
+      "questionText": "Fix the off-by-one loop.",
+      "difficulty": "medium",
+      "bloomLevel": "apply",
+      "topic": "Loops",
+      "tags": ["loops"],
+      "questionData": {
+        "language": "python",
+        "buggyCode": "for i in range(1, 5): print(i)",
+        "expectedBehavior": "Print 1 to 5",
+        "bugDescription": "Upper bound is exclusive",
+        "correctedCode": "for i in range(1, 6): print(i)"
+      },
+      "explanation": "range stops before end.",
+      "sourceEvidence": [{ "quote": "range(a, b) excludes b", "sectionId": "s2" }]
+    },
+    "forbiddenFields": ["bugDescription", "correctedCode", "explanation", "sourceEvidence"]
+  },
+  {
+    "id": "ex-3",
+    "description": "Educator projection retains answer keys and explanations",
+    "variant": "educator",
+    "snapshot": {
+      "questionType": "mcq",
+      "questionText": "What is FIFO?",
+      "difficulty": "easy",
+      "bloomLevel": "remember",
+      "topic": "Queues",
+      "tags": ["queues"],
+      "questionData": {
+        "options": [
+          { "id": "A", "text": "First-In First-Out" },
+          { "id": "B", "text": "Last-In First-Out" },
+          { "id": "C", "text": "Random" },
+          { "id": "D", "text": "Sorted" }
+        ],
+        "correctOptionId": "A"
+      },
+      "explanation": "Queues process elements in FIFO order.",
+      "sourceEvidence": [{ "quote": "Queue is FIFO", "sectionId": "s1" }]
+    },
+    "requiredFields": ["correctOptionId", "explanation"]
+  }
+]

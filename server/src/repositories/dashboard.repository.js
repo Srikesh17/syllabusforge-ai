@@ -60,6 +60,33 @@ export async function getOverview(userId) {
   const auditResult = await query(auditSql, [userId]);
   const auditRow = auditResult.rows[0] || {};
 
+  const reviewSql = `
+    SELECT
+      COUNT(CASE WHEN COALESCE(qrs.review_status, 'pending_review') = 'pending_review' THEN 1 END)::int AS pending_review,
+      COUNT(CASE WHEN qrs.review_status = 'in_review' THEN 1 END)::int AS in_review,
+      COUNT(CASE WHEN qrs.review_status = 'approved' THEN 1 END)::int AS approved,
+      COUNT(CASE WHEN qrs.review_status = 'rejected' THEN 1 END)::int AS rejected,
+      COUNT(CASE WHEN qrs.review_status = 'changes_requested' THEN 1 END)::int AS changes_requested,
+      COUNT(CASE WHEN qrs.has_human_edits = TRUE THEN 1 END)::int AS edited_by_human,
+      COALESCE(SUM(qrs.active_review_seconds), 0)::int AS total_review_seconds
+    FROM questions q
+    INNER JOIN generation_batches gb ON gb.id = q.batch_id
+    LEFT JOIN question_review_states qrs ON qrs.question_id = q.id
+    WHERE gb.user_id = $1;
+  `;
+  const reviewResult = await query(reviewSql, [userId]);
+  const reviewRow = reviewResult.rows[0] || {};
+
+  const publishSql = `
+    SELECT
+      (SELECT COUNT(*)::int FROM assessments WHERE user_id = $1) AS total_assessments,
+      (SELECT COUNT(*)::int FROM assessments WHERE user_id = $1 AND status = 'published') AS published_assessments,
+      (SELECT COUNT(*)::int FROM assessment_versions WHERE user_id = $1) AS published_versions,
+      (SELECT COUNT(*)::int FROM assessment_exports WHERE user_id = $1 AND status = 'completed') AS completed_exports;
+  `;
+  const publishResult = await query(publishSql, [userId]);
+  const publishRow = publishResult.rows[0] || {};
+
   return {
     totalDocuments: docRow.total_documents || 0,
     draftDocuments: docRow.draft_documents || 0,
@@ -84,6 +111,21 @@ export async function getOverview(userId) {
       averageAuditScore: auditRow.average_audit_score !== null && auditRow.average_audit_score !== undefined
         ? Number(auditRow.average_audit_score)
         : null
+    },
+    reviewStatistics: {
+      pendingReview: reviewRow.pending_review || 0,
+      inReview: reviewRow.in_review || 0,
+      approved: reviewRow.approved || 0,
+      rejected: reviewRow.rejected || 0,
+      changesRequested: reviewRow.changes_requested || 0,
+      editedByHuman: reviewRow.edited_by_human || 0,
+      totalReviewSeconds: reviewRow.total_review_seconds || 0
+    },
+    publishingStatistics: {
+      totalAssessments: publishRow.total_assessments || 0,
+      publishedAssessments: publishRow.published_assessments || 0,
+      publishedVersions: publishRow.published_versions || 0,
+      completedExports: publishRow.completed_exports || 0
     }
   };
 }

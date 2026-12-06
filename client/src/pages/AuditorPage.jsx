@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ShieldCheck,
   Search,
@@ -359,6 +360,12 @@ export const AuditorPage = () => {
                       </span>
 
                       <div className="flex items-center gap-2">
+                        <Link
+                          to={`/app/reviews/${item.question_id}`}
+                          className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 px-2 py-1 rounded hover:bg-slate-800"
+                        >
+                          Open Review
+                        </Link>
                         <Button
                           variant="ghost"
                           size="sm"

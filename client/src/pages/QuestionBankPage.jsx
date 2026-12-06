@@ -245,6 +245,11 @@ export const QuestionBankPage = () => {
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
+                  <NavLink to={`/app/reviews/${q.id}`}>
+                    <Button variant="ghost" size="sm">
+                      Review
+                    </Button>
+                  </NavLink>
                   {q.latest_audit_report_id ? (
                     <NavLink to="/app/auditor">
                       <Button variant="ghost" size="sm" leftIcon={ShieldCheck}>

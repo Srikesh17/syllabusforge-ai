@@ -15,6 +15,11 @@ import questionRoutes from './routes/question.routes.js';
 import auditRoutes from './routes/audit.routes.js';
 import auditJobRoutes from './routes/auditJob.routes.js';
 import regenerationRoutes from './routes/regeneration.routes.js';
+import reviewRoutes from './routes/review.routes.js';
+import reviewSessionRoutes from './routes/reviewSession.routes.js';
+import assessmentRoutes from './routes/assessment.routes.js';
+import assessmentVersionRoutes from './routes/assessmentVersion.routes.js';
+import exportRoutes from './routes/export.routes.js';
 import healthRoutes from './routes/health.routes.js';
 
 export function createApp() {
@@ -45,6 +50,11 @@ export function createApp() {
   app.use('/api/audits', auditRoutes);
   app.use('/api/audit-jobs', auditJobRoutes);
   app.use('/api/regenerations', regenerationRoutes);
+  app.use('/api/reviews', reviewRoutes);
+  app.use('/api/review-sessions', reviewSessionRoutes);
+  app.use('/api/assessments', assessmentRoutes);
+  app.use('/api/assessment-versions', assessmentVersionRoutes);
+  app.use('/api/exports', exportRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

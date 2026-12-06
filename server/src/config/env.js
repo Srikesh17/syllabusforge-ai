@@ -40,7 +40,20 @@ const envSchema = z.object({
   AUTO_REGENERATION_ENABLED: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
   REGENERATION_MAX_ATTEMPTS: z.coerce.number().default(2),
   REGENERATION_DAILY_LIMIT: z.coerce.number().default(10),
-  AI_GLOBAL_DAILY_TOKEN_LIMIT: z.coerce.number().default(200000)
+  AI_GLOBAL_DAILY_TOKEN_LIMIT: z.coerce.number().default(200000),
+  HUMAN_REVIEW_ENABLED: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(true),
+  APPROVAL_REQUIRE_COMPLETED_AUDIT: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(true),
+  APPROVAL_ALLOW_NONCRITICAL_OVERRIDE: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
+  AUTO_AUDIT_HUMAN_REVISIONS: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(true),
+  REVIEW_MAX_BULK_ITEMS: z.coerce.number().default(50),
+  REVIEW_HEARTBEAT_SECONDS: z.coerce.number().default(30),
+  REVIEW_IDLE_TIMEOUT_SECONDS: z.coerce.number().default(120),
+  ASSESSMENT_MAX_QUESTIONS: z.coerce.number().default(100),
+  ASSESSMENT_EXPORT_ENABLED: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(true),
+  EXPORT_MAX_FILE_SIZE_MB: z.coerce.number().default(10),
+  EXPORT_TIMEOUT_MS: z.coerce.number().default(30000),
+  EXPORT_RATE_LIMIT_PER_MINUTE: z.coerce.number().default(5),
+  EXPORT_DAILY_LIMIT: z.coerce.number().default(50)
 });
 
 const parsed = envSchema.safeParse(process.env);

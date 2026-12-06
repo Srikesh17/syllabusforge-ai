@@ -13,7 +13,9 @@ router.get('/', (req, res) => {
     features: {
       aiGeneration: aiConfigured,
       aiAuditing: aiConfigured,
-      autoAuditEnabled: env.AUTO_AUDIT_ENABLED
+      autoAuditEnabled: env.AUTO_AUDIT_ENABLED,
+      humanReviewEnabled: env.HUMAN_REVIEW_ENABLED,
+      assessmentExportEnabled: env.ASSESSMENT_EXPORT_ENABLED
     }
   });
 });

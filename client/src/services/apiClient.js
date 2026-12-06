@@ -64,3 +64,41 @@ export async function apiClient(endpoint, { method = 'GET', body, params, header
 
   return data?.data !== undefined ? data.data : data;
 }
+
+export async function downloadFile(endpoint, { method = 'POST', body } = {}) {
+  const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const reqHeaders = {
+    'Content-Type': 'application/json'
+  };
+  const csrfToken = getCsrfToken();
+  if (csrfToken) {
+    reqHeaders['x-csrf-token'] = csrfToken;
+  }
+
+  const response = await fetch(url, {
+    method,
+    headers: reqHeaders,
+    credentials: 'include',
+    body: body !== undefined ? JSON.stringify(body) : undefined
+  });
+
+  if (!response.ok) {
+    let message = 'Download failed';
+    try {
+      const errData = await response.json();
+      message = errData?.error?.message || errData?.message || message;
+    } catch {
+    }
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
+  }
+
+  const disposition = response.headers.get('content-disposition') || '';
+  const match = disposition.match(/filename="([^"]+)"/i);
+  const filename = match ? match[1] : 'assessment-export';
+  const blob = await response.blob();
+  const contentType = response.headers.get('content-type') || 'application/octet-stream';
+
+  return { blob, filename, contentType };
+}

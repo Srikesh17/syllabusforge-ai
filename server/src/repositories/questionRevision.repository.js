@@ -6,18 +6,20 @@ export async function createRevision(dbClient, {
   revisionNumber,
   parentRevisionId = null,
   revisionOrigin,
-  contentSnapshot
+  contentSnapshot,
+  createdBy = null,
+  editReason = null
 }) {
   const runner = dbClient || { query };
   const contentHash = computeContentHash(JSON.stringify(contentSnapshot));
   const sql = `
     INSERT INTO question_revisions (
       question_id, revision_number, parent_revision_id, revision_origin,
-      content_snapshot, content_hash
+      content_snapshot, content_hash, created_by, edit_reason
     )
-    VALUES ($1, $2, $3, $4, $5, $6)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
     RETURNING id, question_id, revision_number, parent_revision_id, revision_origin,
-              content_snapshot, content_hash, created_at;
+              content_snapshot, content_hash, created_by, edit_reason, created_at;
   `;
   const result = await runner.query(sql, [
     questionId,
@@ -25,7 +27,9 @@ export async function createRevision(dbClient, {
     parentRevisionId,
     revisionOrigin,
     JSON.stringify(contentSnapshot),
-    contentHash
+    contentHash,
+    createdBy,
+    editReason
   ]);
   return result.rows[0];
 }
@@ -60,7 +64,9 @@ export async function findRevisionById(revisionId, userId) {
 export async function listRevisionsByQuestionId(questionId, userId) {
   const sql = `
     SELECT qr.id, qr.question_id, qr.revision_number, qr.parent_revision_id,
-           qr.revision_origin, qr.content_snapshot, qr.content_hash, qr.created_at,
+           qr.revision_origin, qr.content_snapshot, qr.content_hash,
+           qr.created_by, qr.edit_reason, qr.created_at,
+           u.full_name AS created_by_name,
            ar.id AS latest_audit_report_id,
            ar.overall_score AS latest_audit_score,
            ar.quality_outcome AS latest_quality_outcome,
@@ -69,6 +75,7 @@ export async function listRevisionsByQuestionId(questionId, userId) {
     FROM question_revisions qr
     INNER JOIN questions q ON q.id = qr.question_id
     INNER JOIN generation_batches gb ON gb.id = q.batch_id
+    LEFT JOIN users u ON u.id = qr.created_by
     LEFT JOIN LATERAL (
       SELECT id, overall_score, quality_outcome, rubric_version, scoring_policy_version
       FROM audit_reports
