@@ -25,7 +25,22 @@ const envSchema = z.object({
   GENERATOR_DAILY_BATCH_LIMIT: z.coerce.number().default(20),
   GENERATOR_MAX_CONCURRENT_JOBS: z.coerce.number().default(2),
   GENERATOR_MAX_REPAIR_ATTEMPTS: z.coerce.number().default(1),
-  GENERATOR_GLOBAL_DAILY_TOKEN_LIMIT: z.coerce.number().default(200000)
+  GENERATOR_GLOBAL_DAILY_TOKEN_LIMIT: z.coerce.number().default(200000),
+  CRITIC_MODEL: z.string().optional().default(''),
+  CRITIC_TIMEOUT_MS: z.coerce.number().default(60000),
+  CRITIC_MAX_OUTPUT_TOKENS: z.coerce.number().default(4096),
+  CRITIC_MAX_REPAIR_ATTEMPTS: z.coerce.number().default(1),
+  CRITIC_DAILY_AUDIT_LIMIT: z.coerce.number().default(50),
+  CRITIC_RATE_LIMIT_PER_MINUTE: z.coerce.number().default(5),
+  CRITIC_MAX_CONCURRENT_JOBS: z.coerce.number().default(2),
+  CRITIC_PASS_SCORE: z.coerce.number().default(85),
+  CRITIC_CRITICAL_SCORE: z.coerce.number().default(60),
+  CRITIC_MIN_ESSENTIAL_DIMENSION_SCORE: z.coerce.number().default(80),
+  AUTO_AUDIT_ENABLED: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(true),
+  AUTO_REGENERATION_ENABLED: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
+  REGENERATION_MAX_ATTEMPTS: z.coerce.number().default(2),
+  REGENERATION_DAILY_LIMIT: z.coerce.number().default(10),
+  AI_GLOBAL_DAILY_TOKEN_LIMIT: z.coerce.number().default(200000)
 });
 
 const parsed = envSchema.safeParse(process.env);

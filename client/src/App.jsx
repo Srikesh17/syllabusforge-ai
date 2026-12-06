@@ -14,6 +14,7 @@ import { StudioPage } from './pages/StudioPage';
 import { QuestionBankPage } from './pages/QuestionBankPage';
 import { GenerationHistoryPage } from './pages/GenerationHistoryPage';
 import { AssessmentDetailPage } from './pages/AssessmentDetailPage';
+import { AuditorPage } from './pages/AuditorPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -43,6 +44,7 @@ export function App() {
               <Route path="questions" element={<QuestionBankPage />} />
               <Route path="generations" element={<GenerationHistoryPage />} />
               <Route path="generations/:batchId" element={<AssessmentDetailPage />} />
+              <Route path="auditor" element={<AuditorPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
 

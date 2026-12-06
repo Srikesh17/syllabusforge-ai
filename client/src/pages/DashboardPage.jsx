@@ -42,7 +42,15 @@ export const DashboardPage = () => {
     totalQuestions: 0,
     mcqCount: 0,
     debuggingCount: 0,
-    difficultyDistribution: { easy: 0, medium: 0, hard: 0 }
+    difficultyDistribution: { easy: 0, medium: 0, hard: 0 },
+    auditStatistics: {
+      auditedQuestions: 0,
+      passedCount: 0,
+      needsRevisionCount: 0,
+      criticalIssuesCount: 0,
+      inconclusiveCount: 0,
+      averageAuditScore: null
+    }
   });
   const [recentDocs, setRecentDocs] = useState([]);
   const [activity, setActivity] = useState([]);
@@ -110,6 +118,12 @@ export const DashboardPage = () => {
         return `Generation failed for "${act.metadata?.assessmentTitle || 'Assessment'}"`;
       case 'generation_insufficient_source':
         return `Insufficient source material for "${act.metadata?.assessmentTitle || 'Assessment'}"`;
+      case 'audit_completed':
+        return `Audited question (${act.metadata?.qualityOutcome?.replace('_', ' ') || 'completed'})`;
+      case 'audit_failed':
+        return 'Question audit failed';
+      case 'question_regenerated':
+        return `Created Revision ${act.metadata?.revisionNumber || ''} via regeneration`;
       default:
         return act.event_type.replace(/_/g, ' ');
     }
@@ -197,12 +211,15 @@ export const DashboardPage = () => {
 
         <Card className="p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-400">Ready Documents</p>
+            <p className="text-xs font-semibold text-slate-400">Questions Audited</p>
             <p className="text-2xl font-black text-slate-100 font-mono mt-1">
-              {overview.readyDocuments}
+              {overview.auditStatistics?.auditedQuestions || 0}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
-              {overview.draftDocuments} drafts in progress
+            <p className="text-[11px] text-emerald-400 mt-1">
+              {overview.auditStatistics?.passedCount || 0} passed • {overview.auditStatistics?.criticalIssuesCount || 0} critical
+              {overview.auditStatistics?.averageAuditScore !== null && overview.auditStatistics?.averageAuditScore !== undefined
+                ? ` • Avg ${overview.auditStatistics.averageAuditScore}`
+                : ''}
             </p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center border border-slate-700">

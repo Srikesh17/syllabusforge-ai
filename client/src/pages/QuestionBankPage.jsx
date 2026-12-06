@@ -6,7 +6,8 @@ import {
   Sparkles,
   Loader2,
   Eye,
-  BookOpen
+  BookOpen,
+  ShieldCheck
 } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -18,6 +19,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { MCQCard } from '../components/questions/MCQCard';
 import { DebuggingCard } from '../components/questions/DebuggingCard';
 import { questionApi } from '../services/questionApi.js';
+import { auditApi } from '../services/auditApi.js';
 
 export const QuestionBankPage = () => {
   const [searchParams] = useSearchParams();
@@ -37,6 +39,22 @@ export const QuestionBankPage = () => {
   const [sort, setSort] = useState('created_desc');
 
   const [inspectQuestion, setInspectQuestion] = useState(null);
+  const [auditingId, setAuditingId] = useState(null);
+
+  const handleAuditQuestion = async (q) => {
+    setAuditingId(q.id);
+    try {
+      await auditApi.auditQuestion(q.id, {
+        revisionId: q.active_revision_id,
+        requestId: crypto.randomUUID()
+      });
+      loadQuestions(pagination.page);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAuditingId(null);
+    }
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -194,6 +212,27 @@ export const QuestionBankPage = () => {
                   </Badge>
                   <Badge variant="auto" size="xs">{q.difficulty}</Badge>
                   <Badge variant="teal" size="xs">Bloom: {q.bloom_level}</Badge>
+                  {q.latest_quality_outcome ? (
+                    <Badge
+                      variant={
+                        q.latest_quality_outcome === 'passed'
+                          ? 'emerald'
+                          : q.latest_quality_outcome === 'critical_issues'
+                          ? 'rose'
+                          : q.latest_quality_outcome === 'needs_revision'
+                          ? 'amber'
+                          : 'sky'
+                      }
+                      size="xs"
+                    >
+                      Audit: {q.latest_quality_outcome.replace('_', ' ')}
+                      {q.latest_audit_score !== null && q.latest_audit_score !== undefined
+                        ? ` (${q.latest_audit_score})`
+                        : ''}
+                    </Badge>
+                  ) : (
+                    <Badge variant="default" size="xs">Not Audited</Badge>
+                  )}
                   {q.topic && <Badge variant="default" size="xs">{q.topic}</Badge>}
                   {q.assessment_title && (
                     <NavLink
@@ -205,14 +244,33 @@ export const QuestionBankPage = () => {
                   )}
                 </div>
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setInspectQuestion(q)}
-                  leftIcon={Eye}
-                >
-                  Inspect Question
-                </Button>
+                <div className="flex items-center gap-2 shrink-0">
+                  {q.latest_audit_report_id ? (
+                    <NavLink to="/app/auditor">
+                      <Button variant="ghost" size="sm" leftIcon={ShieldCheck}>
+                        View Audit
+                      </Button>
+                    </NavLink>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      isLoading={auditingId === q.id}
+                      onClick={() => handleAuditQuestion(q)}
+                      leftIcon={ShieldCheck}
+                    >
+                      Audit
+                    </Button>
+                  )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setInspectQuestion(q)}
+                    leftIcon={Eye}
+                  >
+                    Inspect Question
+                  </Button>
+                </div>
               </div>
 
               <p className="text-sm text-slate-100 font-medium leading-relaxed">

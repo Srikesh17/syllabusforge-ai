@@ -12,6 +12,7 @@ import * as snapshotRepository from '../repositories/sourceSnapshot.repository.j
 import * as questionRepository from '../repositories/question.repository.js';
 import * as aiUsageService from './aiUsage.service.js';
 import { runGeneratorPipeline } from './generator.service.js';
+import { triggerAutomaticBatchAudit } from './pipelineOrchestrator.service.js';
 import { logActivity } from './activity.service.js';
 
 let bypassProviderConfigCheck = false;
@@ -153,7 +154,14 @@ export async function createGeneration(userId, payload) {
       generatedCount: pipelineResult.data.questions.length
     });
 
-    return finalized || { batch, questions: [] };
+    const auditSummary = await triggerAutomaticBatchAudit(userId, batch.id);
+    const refreshedQuestions = await questionRepository.listQuestionsByBatchId(batch.id, userId);
+
+    return {
+      batch: finalized?.batch || batch,
+      questions: refreshedQuestions.length > 0 ? refreshedQuestions : (finalized?.questions || []),
+      auditSummary
+    };
   }
 
   const terminalBatch = await generationRepository.finalizeBatchTerminal(null, {

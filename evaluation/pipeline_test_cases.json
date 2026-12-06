@@ -1,0 +1,26 @@
+[
+  {
+    "id": "pipe-01",
+    "name": "Successful Generation followed by Independent Critic Audit",
+    "generatorStatus": "completed",
+    "criticStatus": "completed",
+    "expectedQuestionsPreserved": true,
+    "expectedAuditOutcome": "passed"
+  },
+  {
+    "id": "pipe-02",
+    "name": "Successful Generation followed by Critic Failure (Failure Isolation)",
+    "generatorStatus": "completed",
+    "criticStatus": "failed",
+    "expectedQuestionsPreserved": true,
+    "expectedAuditJobStatus": "failed"
+  },
+  {
+    "id": "pipe-03",
+    "name": "Manual Re-audit on Existing Revision",
+    "generatorStatus": "completed",
+    "criticStatus": "completed",
+    "expectedQuestionsPreserved": true,
+    "expectedAuditOutcome": "needs_revision"
+  }
+]

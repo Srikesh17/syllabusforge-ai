@@ -21,6 +21,8 @@ export const Topbar = ({ onToggleMobile }) => {
         return 'Document Library';
       case '/app/questions':
         return 'Question Bank';
+      case '/app/auditor':
+        return 'AI Quality Auditor';
       case '/app/profile':
         return 'Educator Profile';
       default:

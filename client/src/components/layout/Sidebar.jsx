@@ -6,6 +6,7 @@ import {
   FileText,
   Layers,
   History,
+  ShieldCheck,
   User,
   LogOut,
   ChevronLeft,
@@ -24,6 +25,7 @@ export const Sidebar = ({ isCollapsed, toggleCollapse }) => {
     { name: 'Documents', path: '/app/documents', icon: FileText },
     { name: 'Question Bank', path: '/app/questions', icon: Layers },
     { name: 'Generation History', path: '/app/generations', icon: History },
+    { name: 'AI Auditor', path: '/app/auditor', icon: ShieldCheck },
     { name: 'Profile', path: '/app/profile', icon: User }
   ];
 

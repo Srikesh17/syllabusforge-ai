@@ -12,6 +12,9 @@ import documentRoutes from './routes/document.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import generationRoutes from './routes/generation.routes.js';
 import questionRoutes from './routes/question.routes.js';
+import auditRoutes from './routes/audit.routes.js';
+import auditJobRoutes from './routes/auditJob.routes.js';
+import regenerationRoutes from './routes/regeneration.routes.js';
 import healthRoutes from './routes/health.routes.js';
 
 export function createApp() {
@@ -39,6 +42,9 @@ export function createApp() {
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/generations', generationRoutes);
   app.use('/api/questions', questionRoutes);
+  app.use('/api/audits', auditRoutes);
+  app.use('/api/audit-jobs', auditJobRoutes);
+  app.use('/api/regenerations', regenerationRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

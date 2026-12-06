@@ -38,6 +38,28 @@ export async function getOverview(userId) {
   const qResult = await query(qSql, [userId]);
   const qRow = qResult.rows[0] || {};
 
+  const auditSql = `
+    SELECT
+      COUNT(ar.id)::int AS audited_questions,
+      COUNT(CASE WHEN ar.quality_outcome = 'passed' THEN 1 END)::int AS audit_passed_count,
+      COUNT(CASE WHEN ar.quality_outcome = 'needs_revision' THEN 1 END)::int AS audit_needs_revision_count,
+      COUNT(CASE WHEN ar.quality_outcome = 'critical_issues' THEN 1 END)::int AS audit_critical_issues_count,
+      COUNT(CASE WHEN ar.quality_outcome = 'inconclusive' THEN 1 END)::int AS audit_inconclusive_count,
+      ROUND(AVG(ar.overall_score), 2)::numeric AS average_audit_score
+    FROM questions q
+    INNER JOIN generation_batches gb ON gb.id = q.batch_id
+    LEFT JOIN LATERAL (
+      SELECT id, overall_score, quality_outcome
+      FROM audit_reports
+      WHERE question_revision_id = q.active_revision_id
+      ORDER BY created_at DESC
+      LIMIT 1
+    ) ar ON TRUE
+    WHERE gb.user_id = $1;
+  `;
+  const auditResult = await query(auditSql, [userId]);
+  const auditRow = auditResult.rows[0] || {};
+
   return {
     totalDocuments: docRow.total_documents || 0,
     draftDocuments: docRow.draft_documents || 0,
@@ -52,6 +74,16 @@ export async function getOverview(userId) {
       easy: qRow.easy_count || 0,
       medium: qRow.medium_count || 0,
       hard: qRow.hard_count || 0
+    },
+    auditStatistics: {
+      auditedQuestions: auditRow.audited_questions || 0,
+      passedCount: auditRow.audit_passed_count || 0,
+      needsRevisionCount: auditRow.audit_needs_revision_count || 0,
+      criticalIssuesCount: auditRow.audit_critical_issues_count || 0,
+      inconclusiveCount: auditRow.audit_inconclusive_count || 0,
+      averageAuditScore: auditRow.average_audit_score !== null && auditRow.average_audit_score !== undefined
+        ? Number(auditRow.average_audit_score)
+        : null
     }
   };
 }

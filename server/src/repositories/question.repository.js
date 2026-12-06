@@ -1,4 +1,5 @@
 import { query } from '../config/db.js';
+import * as questionRevisionRepository from './questionRevision.repository.js';
 
 export async function insertQuestionsBatch(dbClient, batchId, questions) {
   const runner = dbClient || { query };
@@ -30,7 +31,7 @@ export async function insertQuestionsBatch(dbClient, batchId, questions) {
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'generated', $11)
       RETURNING id, batch_id, question_type, question_text, difficulty, bloom_level,
                 topic, tags, question_data, explanation, source_evidence, status, position,
-                created_at, updated_at;
+                active_revision_id, created_at, updated_at;
     `;
 
     const result = await runner.query(sql, [
@@ -47,7 +48,33 @@ export async function insertQuestionsBatch(dbClient, batchId, questions) {
       position
     ]);
 
-    inserted.push(result.rows[0]);
+    const questionRow = result.rows[0];
+
+    const revision = await questionRevisionRepository.createRevision(runner, {
+      questionId: questionRow.id,
+      revisionNumber: 1,
+      parentRevisionId: null,
+      revisionOrigin: 'initial_generation',
+      contentSnapshot: {
+        questionType: questionRow.question_type,
+        questionText: questionRow.question_text,
+        difficulty: questionRow.difficulty,
+        bloomLevel: questionRow.bloom_level,
+        topic: questionRow.topic,
+        tags: questionRow.tags,
+        questionData: questionRow.question_data,
+        explanation: questionRow.explanation,
+        sourceEvidence: questionRow.source_evidence
+      }
+    });
+
+    await runner.query(
+      'UPDATE questions SET active_revision_id = $2 WHERE id = $1;',
+      [questionRow.id, revision.id]
+    );
+
+    questionRow.active_revision_id = revision.id;
+    inserted.push(questionRow);
   }
 
   return inserted;
@@ -57,11 +84,30 @@ export async function listQuestionsByBatchId(batchId, userId) {
   const sql = `
     SELECT q.id, q.batch_id, q.question_type, q.question_text, q.difficulty,
            q.bloom_level, q.topic, q.tags, q.question_data, q.explanation,
-           q.source_evidence, q.status, q.position, q.created_at, q.updated_at,
-           gb.assessment_title, gss.document_title
+           q.source_evidence, q.status, q.position, q.active_revision_id,
+           q.created_at, q.updated_at,
+           gb.assessment_title, gss.document_title,
+           ar.id AS latest_audit_report_id, ar.overall_score AS latest_audit_score,
+           ar.quality_outcome AS latest_quality_outcome,
+           aj.status AS latest_audit_job_status,
+           (SELECT COUNT(*)::int FROM audit_issues ai WHERE ai.audit_report_id = ar.id AND ai.severity = 'critical') AS critical_issue_count
     FROM questions q
     INNER JOIN generation_batches gb ON gb.id = q.batch_id
     LEFT JOIN generation_source_snapshots gss ON gss.batch_id = gb.id
+    LEFT JOIN LATERAL (
+      SELECT id, overall_score, quality_outcome
+      FROM audit_reports
+      WHERE question_revision_id = q.active_revision_id
+      ORDER BY created_at DESC
+      LIMIT 1
+    ) ar ON TRUE
+    LEFT JOIN LATERAL (
+      SELECT status
+      FROM audit_jobs
+      WHERE question_revision_id = q.active_revision_id
+      ORDER BY created_at DESC
+      LIMIT 1
+    ) aj ON TRUE
     WHERE q.batch_id = $1 AND gb.user_id = $2
     ORDER BY q.position ASC;
   `;
@@ -144,11 +190,30 @@ export async function listQuestions({
   const selectSql = `
     SELECT q.id, q.batch_id, q.question_type, q.question_text, q.difficulty,
            q.bloom_level, q.topic, q.tags, q.question_data, q.explanation,
-           q.source_evidence, q.status, q.position, q.created_at, q.updated_at,
-           gb.assessment_title, gss.document_title
+           q.source_evidence, q.status, q.position, q.active_revision_id,
+           q.created_at, q.updated_at,
+           gb.assessment_title, gss.document_title,
+           ar.id AS latest_audit_report_id, ar.overall_score AS latest_audit_score,
+           ar.quality_outcome AS latest_quality_outcome,
+           aj.status AS latest_audit_job_status,
+           (SELECT COUNT(*)::int FROM audit_issues ai WHERE ai.audit_report_id = ar.id AND ai.severity = 'critical') AS critical_issue_count
     FROM questions q
     INNER JOIN generation_batches gb ON gb.id = q.batch_id
     LEFT JOIN generation_source_snapshots gss ON gss.batch_id = gb.id
+    LEFT JOIN LATERAL (
+      SELECT id, overall_score, quality_outcome
+      FROM audit_reports
+      WHERE question_revision_id = q.active_revision_id
+      ORDER BY created_at DESC
+      LIMIT 1
+    ) ar ON TRUE
+    LEFT JOIN LATERAL (
+      SELECT status
+      FROM audit_jobs
+      WHERE question_revision_id = q.active_revision_id
+      ORDER BY created_at DESC
+      LIMIT 1
+    ) aj ON TRUE
     WHERE ${whereClause}
     ORDER BY ${orderBy}
     LIMIT $${idx} OFFSET $${idx + 1};
@@ -171,8 +236,9 @@ export async function findQuestionById(questionId, userId) {
   const sql = `
     SELECT q.id, q.batch_id, q.question_type, q.question_text, q.difficulty,
            q.bloom_level, q.topic, q.tags, q.question_data, q.explanation,
-           q.source_evidence, q.status, q.position, q.created_at, q.updated_at,
-           gb.assessment_title, gb.document_id, gb.document_version,
+           q.source_evidence, q.status, q.position, q.active_revision_id,
+           q.created_at, q.updated_at,
+           gb.assessment_title, gb.document_id, gb.document_version, gb.configuration,
            gss.document_title, gss.source_sections
     FROM questions q
     INNER JOIN generation_batches gb ON gb.id = q.batch_id

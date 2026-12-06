@@ -1,0 +1,26 @@
+[
+  {
+    "id": "regen-01",
+    "name": "Successful Regeneration Fixing Incorrect Answer",
+    "initialOutcome": "critical_issues",
+    "regeneratedOutcome": "passed",
+    "expectedNewRevisionNumber": 2,
+    "expectedOriginalPreserved": true
+  },
+  {
+    "id": "regen-02",
+    "name": "Unsuccessful Regeneration Preserving Original Revision",
+    "initialOutcome": "needs_revision",
+    "regenerationStatus": "failed",
+    "expectedNewRevisionNumber": null,
+    "expectedOriginalPreserved": true
+  },
+  {
+    "id": "regen-03",
+    "name": "Regeneration Introducing New Defect Flagged by Re-Audit",
+    "initialOutcome": "needs_revision",
+    "regeneratedOutcome": "critical_issues",
+    "expectedNewRevisionNumber": 2,
+    "expectedOriginalPreserved": true
+  }
+]
