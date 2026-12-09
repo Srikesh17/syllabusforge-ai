@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { apiLimiter } from './middleware/rateLimit.middleware.js';
+import { requestLogger } from './middleware/requestLogger.middleware.js';
 
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
@@ -34,6 +35,7 @@ export function createApp() {
   const app = express();
 
   app.use(helmet());
+  app.use(requestLogger);
   app.use(
     cors({
       origin: env.CLIENT_ORIGIN,

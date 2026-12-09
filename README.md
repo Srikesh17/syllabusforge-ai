@@ -1,157 +1,56 @@
-# SyllabusForge AI — Assessment Generator & Quality Auditor
+# SyllabusForge AI
 
-> **Generate Smarter. Audit Better. Teach Faster.**
+**Generate Smarter. Audit Better. Teach Faster.**
 
-SyllabusForge AI is an educational assessment platform designed for educators, curriculum directors, and technical subject matter experts. It enables educators to author, organize, and manage technical educational content, validate quality through structured auditing, and prepare assessments for institutional learning systems.
+SyllabusForge AI is a full-stack AI-powered educational assessment generator, Generator–Critic quality auditor, Human-in-the-Loop review workspace, assessment publisher, and analytics/automation platform.
 
----
+## Verified Architecture & Capabilities
 
-## 🎯 Current Status: Phase 2 of 7 Complete
+- **Authentication & Security:** `bcrypt` password hashing, `HttpOnly` JWT cookies, double-submit CSRF protection, role-based access (`educator`, `admin`), per-user resource isolation, Helmet headers, and rate limiting.
+- **Educational Documents:** Rich text source documents with optimistic-concurrency autosave, lifecycle states (`draft`, `ready`, `archived`), and immutable `generation_source_snapshots`.
+- **Generator–Critic AI Pipeline:** Google Gemini (`@google/genai`) structured JSON generation (MCQs and debugging questions), deterministic Zod + verbatim source-quote validation, independent Critic LLM rubric auditing (8 weighted dimensions), and bounded regeneration creating immutable `question_revisions`.
+- **Human-in-the-Loop Review & Publishing:** 3-panel SME Review Workspace, draft autosave with conflict detection, `human_edit` revisions with auto re-audit, policy-gated approval, immutable `assessment_versions`, and server-projected PDF (`pdfkit`), CSV (formula-injection safe), and JSON exports with strict student answer-key isolation.
+- **Analytics, Evaluation & n8n Automation:** Database-backed analytics & cohorts, token/cost tracking, paired manual vs. AI productivity benchmarks, 40-case golden evaluation dataset (`evaluation/datasets/golden_assessments.json`), weekly reports, in-app notifications, and HMAC-secured n8n workflow definitions (`automation/n8n/`).
 
-Phase 2 establishes the full-stack foundation:
-- **Express REST API:** Layered backend architecture with routes, controllers, services, repositories, and middleware.
-- **PostgreSQL Database:** Relational database integration with migrations for users, profiles, educational documents, and audit activity.
-- **Secure Authentication:** Real user registration, login, logout, and session restoration with bcrypt password hashing, HttpOnly JWT cookies, and CSRF protection.
-- **Educational Document Management:** Document library and Content Studio for authoring lecture notes, syllabus modules, and course concepts with autosave, optimistic concurrency versioning, search, filtering, and duplication.
-- **Real Database Dashboard:** Live document metrics, recent documents, and user audit trail.
-- **Zero Frontend Announcements:** Cleaned of all development-phase notices, placeholder claims, and fake metrics.
-- **Comment-Free Source Code:** Clean, maintainable codebase conforming to strict professional standards.
+## Local Development
 
----
-
-## 🛠️ Technology Stack
-
-### Frontend
-- **Framework:** React 18 with Vite
-- **Styling:** Tailwind CSS (Dark navy `#070a13`, emerald & teal accents)
-- **Routing:** React Router DOM v6
-- **Icons:** Lucide React
-- **Forms & Validation:** React Hook Form + Zod
-- **Data Visualization:** Recharts
-- **State Management:** React Context API + Centralized API client
-
-### Backend
-- **Runtime:** Node.js (v20+ / v22 LTS)
-- **Server Framework:** Express.js
-- **Database Driver:** `pg` (PostgreSQL client pool)
-- **Security:** `bcrypt`, `jsonwebtoken`, `helmet`, `cors`, `cookie-parser`, `express-rate-limit`
-- **Validation:** Zod schemas
-- **Testing:** Node.js native test runner + Supertest
-
-### Database & Deployment
-- **Database:** Supabase PostgreSQL
-- **Frontend Hosting:** Vercel
-- **Backend Hosting:** Render
-
----
-
-## 📂 Project Architecture
-
-```
-SyllabusForge AI/
-├── client/                     # Vite + React Frontend Application
-│   ├── public/                 # Static assets & favicons
-│   ├── src/
-│   │   ├── components/         # Reusable UI & layout components
-│   │   ├── context/            # AuthContext (session management)
-│   │   ├── pages/              # Landing, Login, Signup, Dashboard, Documents, Studio, Profile
-│   │   ├── services/           # apiClient, authApi, userApi, documentApi, dashboardApi
-│   │   ├── App.jsx             # Top-level routing
-│   │   ├── index.css           # Tailwind directives & dark scrollbars
-│   │   └── main.jsx            # Entry point
-│   ├── package.json
-│   ├── vercel.json             # SPA deep-linking rewrites
-│   └── vite.config.js          # Chunking & Vite config
-├── server/                     # Express.js REST API
-│   ├── src/
-│   │   ├── config/             # db.js (PostgreSQL pool), env.js (Zod environment config)
-│   │   ├── controllers/        # auth, user, document, dashboard controllers
-│   │   ├── middleware/         # auth, admin, csrf, validate, error, rateLimit middleware
-│   │   ├── repositories/       # Parameterized SQL data access layer
-│   │   ├── routes/             # auth, user, document, dashboard, health routes
-│   │   ├── services/           # Core domain logic, hashing, versioning, activity logging
-│   │   ├── utils/              # ApiError, ApiResponse, jwt, cookies
-│   │   ├── validators/         # Zod schemas for auth, users, and documents
-│   │   ├── app.js              # Express application assembly
-│   │   └── index.js            # Server listener & graceful shutdown
-│   ├── tests/                  # Integration test suite (Supertest)
-│   └── package.json
-├── database/                   # Database Migrations
-│   ├── migrations/             # 001_users, 002_user_profiles, 003_documents, 004_user_activity
-│   └── migrate.js              # Safe transaction-wrapped migration runner
-├── docs/                       # Engineering Documentation
-│   ├── API.md                  # Complete API reference & schemas
-│   ├── ARCHITECTURE.md         # Full-stack system architecture
-│   ├── DATABASE.md             # PostgreSQL schema, indexing & Supabase guide
-│   ├── DEPLOYMENT.md           # Vercel, Render & Supabase deployment walkthrough
-│   ├── PRD.md                  # Product Requirements Document
-│   └── ROADMAP.md              # 7-Phase Strategic Roadmap
-└── README.md
-```
-
----
-
-## 💻 Local Development Setup
-
-### 1. Prerequisites
-- Node.js 20.x or 22.x+
-- npm 9.x+
-- PostgreSQL database (local or Supabase connection string)
-
-### 2. Database Migrations
 ```bash
-export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/syllabusforge"
-node database/migrate.js
-```
-
-### 3. Start the Backend API
-```bash
+# 1. Server
 cd server
+npm install
 cp .env.example .env
+npm run dev
+
+# 2. Client (new terminal)
+cd client
 npm install
 npm run dev
 ```
-The server will run on `http://localhost:3001`.
 
-### 4. Start the Frontend Client
+## Verification Commands
+
 ```bash
-cd client
-cp .env.example .env
-npm install
-npm run dev
-```
-Open `http://localhost:5173` in your browser.
+# Backend integration & security tests
+cd server && npm test
 
----
+# Deterministic evaluation suites
+node evaluation/run_evaluation.js
+node evaluation/run_critic_evaluation.js
+node evaluation/run_phase5_evaluation.js
+node evaluation/run_phase6_evaluation.js
 
-## 🧪 Testing
-
-### Backend Integration Tests (Supertest)
-Runs 29 comprehensive tests verifying registration, login, JWT cookies, CSRF protection, document CRUD, optimistic concurrency, user isolation, and dashboard statistics:
-```bash
-cd server
-npm test
+# Frontend tests & production build
+cd client && npm test && npm run build
 ```
 
-### Frontend Tests
-```bash
-cd client
-npm test
-```
+## Documentation
 
-### Production Build Verification
-```bash
-cd client
-npm run build
-```
-
----
-
-## 🚢 Deployment
-
-Detailed instructions for Vercel, Render, and Supabase are provided in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
----
-
-## 📄 License
-This project is open-source under the MIT License.
+- [Interview & Resume Guide](docs/INTERVIEW_GUIDE.md)
+- [Security Architecture](docs/SECURITY.md)
+- [Release Checklist](docs/RELEASE_CHECKLIST.md)
+- [Human-in-the-Loop Review](docs/HUMAN_IN_THE_LOOP.md)
+- [Assessment Publishing](docs/ASSESSMENT_PUBLISHING.md)
+- [Export Engine](docs/EXPORT_ENGINE.md)
+- [Product Analytics](docs/PRODUCT_ANALYTICS.md)
+- [AI Evaluation](docs/AI_EVALUATION.md)
+- [n8n Automation](docs/AUTOMATION.md)
