@@ -33,8 +33,9 @@ CREATE INDEX IF NOT EXISTS idx_question_review_states_approved_rev
 ON question_review_states(approved_revision_id);
 
 INSERT INTO question_review_states (question_id, user_id, review_status)
-SELECT q.id, q.user_id, 'pending_review'
+SELECT q.id, gb.user_id, 'pending_review'
 FROM questions q
+INNER JOIN generation_batches gb ON gb.id = q.batch_id
 WHERE NOT EXISTS (
   SELECT 1 FROM question_review_states qrs
   WHERE qrs.question_id = q.id
