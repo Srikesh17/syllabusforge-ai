@@ -12,8 +12,10 @@ import {
   Layers
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
+import { useAuth } from '../context/AuthContext';
 
 export const LandingPage = () => {
+  const { isAuthenticated } = useAuth();
   const workflowSteps = [
     { step: '01', title: 'Author Source Notes', desc: 'Organize lecture notes, code snippets, and learning objectives into versioned documents.' },
     { step: '02', title: 'Generate Questions', desc: 'Produce MCQs and debugging tasks mapped to difficulty and Bloom’s Taxonomy.' },
@@ -68,12 +70,20 @@ export const LandingPage = () => {
           </nav>
 
           <div className="flex items-center gap-3">
-            <NavLink to="/login">
-              <Button variant="ghost" size="sm">Log In</Button>
-            </NavLink>
-            <NavLink to="/signup">
-              <Button variant="primary" size="sm" rightIcon={ArrowRight}>Get Started</Button>
-            </NavLink>
+            {isAuthenticated ? (
+              <NavLink to="/app/dashboard">
+                <Button variant="primary" size="sm" rightIcon={ArrowRight}>Go to Dashboard</Button>
+              </NavLink>
+            ) : (
+              <>
+                <NavLink to="/login">
+                  <Button variant="ghost" size="sm">Log In</Button>
+                </NavLink>
+                <NavLink to="/signup">
+                  <Button variant="primary" size="sm" rightIcon={ArrowRight}>Get Started</Button>
+                </NavLink>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -95,16 +105,26 @@ export const LandingPage = () => {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <NavLink to="/signup">
-                  <Button variant="primary" size="lg" rightIcon={ArrowRight}>
-                    Create Educator Account
-                  </Button>
-                </NavLink>
-                <NavLink to="/login">
-                  <Button variant="outline" size="lg">
-                    Sign In
-                  </Button>
-                </NavLink>
+                {isAuthenticated ? (
+                  <NavLink to="/app/dashboard">
+                    <Button variant="primary" size="lg" rightIcon={ArrowRight}>
+                      Go to Dashboard
+                    </Button>
+                  </NavLink>
+                ) : (
+                  <>
+                    <NavLink to="/signup">
+                      <Button variant="primary" size="lg" rightIcon={ArrowRight}>
+                        Create Educator Account
+                      </Button>
+                    </NavLink>
+                    <NavLink to="/login">
+                      <Button variant="outline" size="lg">
+                        Sign In
+                      </Button>
+                    </NavLink>
+                  </>
+                )}
               </div>
 
               <div className="pt-4 grid grid-cols-2 sm:grid-cols-3 gap-4 border-t border-stone-200 text-xs text-slate-600">
@@ -245,16 +265,26 @@ export const LandingPage = () => {
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <NavLink to="/signup">
-                <Button variant="accent" size="lg" rightIcon={ArrowRight}>
-                  Get Started
-                </Button>
-              </NavLink>
-              <NavLink to="/login">
-                <Button variant="outline" size="lg" className="!bg-indigo-900/60 !text-white !border-indigo-700 hover:!bg-indigo-900">
-                  Log In
-                </Button>
-              </NavLink>
+              {isAuthenticated ? (
+                <NavLink to="/app/dashboard">
+                  <Button variant="accent" size="lg" rightIcon={ArrowRight}>
+                    Go to Dashboard
+                  </Button>
+                </NavLink>
+              ) : (
+                <>
+                  <NavLink to="/signup">
+                    <Button variant="accent" size="lg" rightIcon={ArrowRight}>
+                      Get Started
+                    </Button>
+                  </NavLink>
+                  <NavLink to="/login">
+                    <Button variant="outline" size="lg" className="!bg-indigo-900/60 !text-white !border-indigo-700 hover:!bg-indigo-900">
+                      Log In
+                    </Button>
+                  </NavLink>
+                </>
+              )}
             </div>
           </div>
         </section>
