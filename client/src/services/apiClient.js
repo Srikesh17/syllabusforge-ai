@@ -3,7 +3,12 @@ const API_BASE_URL = rawApiBase
   ? `${rawApiBase.replace(/\/$/, '')}/api`
   : 'http://localhost:3001/api';
 
+let inMemoryCsrfToken = null;
+
 function getCsrfToken() {
+  if (inMemoryCsrfToken) {
+    return inMemoryCsrfToken;
+  }
   const match = document.cookie.match(/(?:^|;\s*)sf_csrf=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : null;
 }
@@ -61,6 +66,13 @@ export async function apiClient(endpoint, { method = 'GET', body, params, header
     error.code = data?.error?.code || 'API_ERROR';
     error.details = data?.error?.details || null;
     throw error;
+  }
+
+  if (data?.data?.csrfToken) {
+    inMemoryCsrfToken = data.data.csrfToken;
+  }
+  if (endpoint.includes('/auth/logout')) {
+    inMemoryCsrfToken = null;
   }
 
   return data?.data !== undefined ? data.data : data;
