@@ -21,7 +21,7 @@ export const Input = forwardRef(({
       <div className="relative flex items-center">
         {LeftIcon && (
           <div className="absolute left-3 text-slate-400 pointer-events-none">
-            <LeftIcon className="w-4 h-4" />
+            {React.isValidElement(LeftIcon) ? LeftIcon : <LeftIcon className="w-4 h-4" />}
           </div>
         )}
         <input
@@ -37,7 +37,7 @@ export const Input = forwardRef(({
         />
         {RightIcon && (
           <div className="absolute right-3 text-slate-400">
-            <RightIcon className="w-4 h-4" />
+            {React.isValidElement(RightIcon) ? RightIcon : <RightIcon className="w-4 h-4" />}
           </div>
         )}
       </div>
