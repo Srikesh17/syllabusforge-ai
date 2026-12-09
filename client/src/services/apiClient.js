@@ -1,5 +1,6 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
-  ? `${import.meta.env.VITE_API_BASE_URL.replace(/\/$/, '')}/api`
+const rawApiBase = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = rawApiBase
+  ? `${rawApiBase.replace(/\/$/, '')}/api`
   : 'http://localhost:3001/api';
 
 function getCsrfToken() {

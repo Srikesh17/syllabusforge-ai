@@ -61,7 +61,7 @@
 3. Add the **Environment Variable**:
    | Variable | Value |
    |---|---|
-   | `VITE_API_BASE_URL` | `https://your-backend.onrender.com` |
+   | `VITE_API_URL` | `https://your-backend.onrender.com` |
 4. Click **Deploy**.
 5. Once deployment finishes, add your custom domain or default `*.vercel.app` URL to `CLIENT_ORIGIN` in Render's environment variables to allow credentials and CORS.
 
