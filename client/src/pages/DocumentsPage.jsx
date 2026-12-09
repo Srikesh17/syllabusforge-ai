@@ -116,12 +116,12 @@ export const DocumentsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200">
         <div>
-          <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             Educational Document Library
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Manage course notes, syllabus modules, and educational source material.
           </p>
         </div>
@@ -175,7 +175,7 @@ export const DocumentsPage = () => {
 
       {loading ? (
         <div className="flex items-center justify-center py-24">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+          <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
         </div>
       ) : documents.length === 0 ? (
         <EmptyState
@@ -190,29 +190,29 @@ export const DocumentsPage = () => {
           {documents.map((doc) => (
             <Card
               key={doc.id}
-              className="flex flex-col justify-between p-5 hover:border-slate-700 transition-colors"
+              className="flex flex-col justify-between p-5 hover:border-stone-300 transition-colors"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <Badge variant="auto" size="xs">
                     {doc.status}
                   </Badge>
-                  <span className="text-[10px] text-slate-400 font-mono">
+                  <span className="text-[10px] text-slate-500 font-mono">
                     v{doc.version}
                   </span>
                 </div>
 
-                <h3 className="text-base font-bold text-slate-100 line-clamp-1 mb-1">
+                <h3 className="text-base font-bold text-slate-900 line-clamp-1 mb-1">
                   {doc.title}
                 </h3>
 
-                <div className="flex items-center gap-2 text-xs text-slate-400 mb-3">
-                  {doc.subject && <span className="text-emerald-400">{doc.subject}</span>}
+                <div className="flex items-center gap-2 text-xs text-slate-500 mb-3">
+                  {doc.subject && <span className="text-indigo-600">{doc.subject}</span>}
                   {doc.subject && doc.topic && <span>•</span>}
-                  {doc.topic && <span className="text-slate-300">{doc.topic}</span>}
+                  {doc.topic && <span className="text-slate-700">{doc.topic}</span>}
                 </div>
 
-                <p className="text-xs text-slate-400 line-clamp-3 leading-relaxed mb-4">
+                <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed mb-4">
                   {doc.content_preview || 'No content drafted yet.'}
                 </p>
 
@@ -221,7 +221,7 @@ export const DocumentsPage = () => {
                     {doc.tags.map((t) => (
                       <span
                         key={t}
-                        className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300"
+                        className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded bg-stone-100 text-slate-700"
                       >
                         <Tag className="w-2.5 h-2.5" />
                         {t}
@@ -231,15 +231,15 @@ export const DocumentsPage = () => {
                 )}
               </div>
 
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-                <span className="text-[11px] text-slate-400">
+              <div className="pt-3 border-t border-stone-200 flex items-center justify-between text-xs">
+                <span className="text-[11px] text-slate-500">
                   {new Date(doc.updated_at).toLocaleDateString()}
                 </span>
 
                 <div className="flex items-center gap-1">
                   <NavLink to={`/app/studio/${doc.id}`}>
                     <Button variant="ghost" size="sm" className="px-2" title="Edit Document">
-                      <Edit className="w-4 h-4 text-slate-300" />
+                      <Edit className="w-4 h-4 text-slate-700" />
                     </Button>
                   </NavLink>
 
@@ -250,7 +250,7 @@ export const DocumentsPage = () => {
                     title="Duplicate Document"
                     onClick={() => handleDuplicate(doc)}
                   >
-                    <Copy className="w-4 h-4 text-slate-400 hover:text-slate-200" />
+                    <Copy className="w-4 h-4 text-slate-500 hover:text-slate-800" />
                   </Button>
 
                   <Button
@@ -264,7 +264,7 @@ export const DocumentsPage = () => {
                     }}
                   >
                     {doc.status === 'archived' ? (
-                      <RotateCcw className="w-4 h-4 text-emerald-400" />
+                      <RotateCcw className="w-4 h-4 text-indigo-600" />
                     ) : (
                       <Archive className="w-4 h-4 text-amber-400" />
                     )}
@@ -290,7 +290,7 @@ export const DocumentsPage = () => {
       )}
 
       {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-slate-800 text-xs text-slate-400">
+        <div className="flex items-center justify-between pt-4 border-t border-stone-200 text-xs text-slate-500">
           <span>
             Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} documents
           </span>

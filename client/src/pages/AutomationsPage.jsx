@@ -87,18 +87,18 @@ export const AutomationsPage = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Workflow className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <Workflow className="w-5 h-5 text-indigo-600" />
             n8n Workflow Automations
           </h2>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-500">
             Configure scheduled or on-demand pipelines that generate, audit, and queue questions for human review.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowCreate(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-slate-900 text-xs font-bold"
         >
           <Plus className="w-4 h-4" />
           New Automation
@@ -112,9 +112,9 @@ export const AutomationsPage = () => {
       )}
 
       {showCreate && (
-        <form onSubmit={handleCreate} className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-4">
-          <div className="text-sm font-bold text-white">Create Automation Configuration</div>
-          <div className="text-xs text-slate-400">
+        <form onSubmit={handleCreate} className="p-5 rounded-xl bg-white border border-stone-200 space-y-4">
+          <div className="text-sm font-bold text-slate-900">Create Automation Configuration</div>
+          <div className="text-xs text-slate-500">
             Pipeline: Source Document → Generate → Validate → Critic Audit → Bounded Regenerate → Human Review Queue
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -123,13 +123,13 @@ export const AutomationsPage = () => {
               placeholder="Automation Name *"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+              className="px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
               required
             />
             <select
               value={form.sourceDocumentId}
               onChange={(e) => setForm({ ...form, sourceDocumentId: e.target.value })}
-              className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+              className="px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-800"
             >
               <option value="">Select Source Document</option>
               {documents.map((d) => (
@@ -141,7 +141,7 @@ export const AutomationsPage = () => {
             <select
               value={form.frequency}
               onChange={(e) => setForm({ ...form, frequency: e.target.value })}
-              className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+              className="px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-800"
             >
               <option value="manual">Manual Trigger Only</option>
               <option value="daily">Daily Schedule</option>
@@ -153,20 +153,20 @@ export const AutomationsPage = () => {
               max="20"
               value={form.questionCount}
               onChange={(e) => setForm({ ...form, questionCount: e.target.value })}
-              className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+              className="px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:bg-slate-800"
+              className="px-3 py-1.5 rounded-lg text-xs text-slate-700 hover:bg-stone-100"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold"
+              className="px-4 py-1.5 rounded-lg bg-indigo-600 text-slate-900 text-xs font-bold"
             >
               Save Automation
             </button>
@@ -176,30 +176,30 @@ export const AutomationsPage = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {loading ? (
-          <div className="p-6 text-sm text-slate-400">Loading automations...</div>
+          <div className="p-6 text-sm text-slate-500">Loading automations...</div>
         ) : automations.length === 0 ? (
-          <div className="md:col-span-2 p-8 rounded-xl bg-slate-900/60 border border-slate-800 text-center text-sm text-slate-400">
+          <div className="md:col-span-2 p-8 rounded-xl bg-white border border-stone-200 text-center text-sm text-slate-500">
             No automation configurations created yet.
           </div>
         ) : (
           automations.map((auto) => (
-            <div key={auto.id} className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
+            <div key={auto.id} className="p-4 rounded-xl bg-white border border-stone-200 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-white">{auto.name}</h3>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 capitalize">
+                <h3 className="text-sm font-bold text-slate-900">{auto.name}</h3>
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-stone-100 text-slate-700 capitalize">
                   {auto.status}
                 </span>
               </div>
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-slate-500">
                 Document: {auto.document_title || 'Unassigned'} • Schedule:{' '}
                 {auto.schedule_configuration?.frequency || 'manual'}
               </div>
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-stone-200">
                 {n8nConfigured && (
                   <button
                     type="button"
                     onClick={() => handleTrigger(auto.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 text-xs font-semibold"
                   >
                     <Play className="w-3 h-3" />
                     Run Now
@@ -209,7 +209,7 @@ export const AutomationsPage = () => {
                   <button
                     type="button"
                     onClick={() => automationApi.enable(auto.id).then(loadData)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-200"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-stone-100 hover:bg-stone-200 text-xs text-slate-800"
                   >
                     <RefreshCw className="w-3 h-3" />
                     Enable
@@ -218,7 +218,7 @@ export const AutomationsPage = () => {
                   <button
                     type="button"
                     onClick={() => automationApi.pause(auto.id).then(loadData)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-200"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-stone-100 hover:bg-stone-200 text-xs text-slate-800"
                   >
                     <Pause className="w-3 h-3" />
                     Pause
@@ -227,7 +227,7 @@ export const AutomationsPage = () => {
                 <button
                   type="button"
                   onClick={() => automationApi.archive(auto.id).then(loadData)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:text-rose-300 text-xs text-slate-400"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-stone-100 hover:text-rose-300 text-xs text-slate-500"
                 >
                   <Archive className="w-3 h-3" />
                   Archive
@@ -238,15 +238,15 @@ export const AutomationsPage = () => {
         )}
       </div>
 
-      <div className="rounded-xl bg-slate-900/70 border border-slate-800 overflow-x-auto">
-        <div className="px-4 py-3 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">
+      <div className="rounded-xl bg-white border border-stone-200 overflow-x-auto">
+        <div className="px-4 py-3 border-b border-stone-200 text-xs font-bold uppercase tracking-wider text-slate-500">
           Execution History
         </div>
         {runs.length === 0 ? (
-          <div className="p-6 text-center text-xs text-slate-400">No automation runs recorded yet.</div>
+          <div className="p-6 text-center text-xs text-slate-500">No automation runs recorded yet.</div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 text-slate-400 uppercase">
+            <thead className="border-b border-stone-200 text-slate-500 uppercase">
               <tr>
                 <th className="px-4 py-2.5">Automation</th>
                 <th className="px-4 py-2.5">Trigger</th>
@@ -254,13 +254,13 @@ export const AutomationsPage = () => {
                 <th className="px-4 py-2.5">Started</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80 text-slate-200">
+            <tbody className="divide-y divide-stone-200 text-slate-800">
               {runs.map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-2.5 font-medium">{r.automation_name}</td>
                   <td className="px-4 py-2.5 capitalize">{r.trigger_type}</td>
                   <td className="px-4 py-2.5 capitalize">{r.status.replace(/_/g, ' ')}</td>
-                  <td className="px-4 py-2.5 text-slate-400">
+                  <td className="px-4 py-2.5 text-slate-500">
                     {r.started_at ? new Date(r.started_at).toLocaleString() : '-'}
                   </td>
                 </tr>

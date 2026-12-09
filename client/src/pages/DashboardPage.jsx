@@ -132,19 +132,19 @@ export const DashboardPage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200">
         <div>
-          <h2 className="text-xl font-bold text-slate-100">
+          <h2 className="text-xl font-bold text-slate-900">
             Welcome back, {user?.fullName || 'Educator'}
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Overview of your educational documents, generated assessments, and authoring activity.
           </p>
         </div>
@@ -166,26 +166,26 @@ export const DashboardPage = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-400">Educational Documents</p>
-            <p className="text-2xl font-black text-slate-100 font-mono mt-1">
+            <p className="text-xs font-semibold text-slate-500">Educational Documents</p>
+            <p className="text-2xl font-black text-slate-900 font-mono mt-1">
               {overview.totalDocuments}
             </p>
-            <p className="text-[11px] text-emerald-400 mt-1">
+            <p className="text-[11px] text-indigo-600 mt-1">
               {overview.readyDocuments} ready for generation
             </p>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+          <div className="w-12 h-12 rounded-xl bg-indigo-600/10 text-indigo-600 flex items-center justify-center border border-indigo-500/20">
             <FileText className="w-6 h-6" />
           </div>
         </Card>
 
         <Card className="p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-400">Generation Batches</p>
+            <p className="text-xs font-semibold text-slate-500">Generation Batches</p>
             <p className="text-2xl font-black text-teal-400 font-mono mt-1">
               {overview.totalBatches}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-500 mt-1">
               {overview.completedBatches} completed batches
             </p>
           </div>
@@ -196,11 +196,11 @@ export const DashboardPage = () => {
 
         <Card className="p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-400">Generated Questions</p>
+            <p className="text-xs font-semibold text-slate-500">Generated Questions</p>
             <p className="text-2xl font-black text-sky-400 font-mono mt-1">
               {overview.totalQuestions}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-500 mt-1">
               {overview.mcqCount} MCQs • {overview.debuggingCount} Debugging
             </p>
           </div>
@@ -211,18 +211,18 @@ export const DashboardPage = () => {
 
         <Card className="p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-400">Questions Audited</p>
-            <p className="text-2xl font-black text-slate-100 font-mono mt-1">
+            <p className="text-xs font-semibold text-slate-500">Questions Audited</p>
+            <p className="text-2xl font-black text-slate-900 font-mono mt-1">
               {overview.auditStatistics?.auditedQuestions || 0}
             </p>
-            <p className="text-[11px] text-emerald-400 mt-1">
+            <p className="text-[11px] text-indigo-600 mt-1">
               {overview.auditStatistics?.passedCount || 0} passed • {overview.auditStatistics?.criticalIssuesCount || 0} critical
               {overview.auditStatistics?.averageAuditScore !== null && overview.auditStatistics?.averageAuditScore !== undefined
                 ? ` • Avg ${overview.auditStatistics.averageAuditScore}`
                 : ''}
             </p>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center border border-slate-700">
+          <div className="w-12 h-12 rounded-xl bg-stone-100 text-indigo-600 flex items-center justify-center border border-stone-300">
             <FileCheck className="w-6 h-6" />
           </div>
         </Card>
@@ -231,11 +231,11 @@ export const DashboardPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-400">Human Review Status</p>
-            <p className="text-2xl font-black text-emerald-400 font-mono mt-1">
+            <p className="text-xs font-semibold text-slate-500">Human Review Status</p>
+            <p className="text-2xl font-black text-indigo-600 font-mono mt-1">
               {overview.reviewStatistics?.approved || 0} Approved
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-500 mt-1">
               {overview.reviewStatistics?.pendingReview || 0} pending • {overview.reviewStatistics?.inReview || 0} in review • {overview.reviewStatistics?.changesRequested || 0} changes requested
             </p>
           </div>
@@ -248,11 +248,11 @@ export const DashboardPage = () => {
 
         <Card className="p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-400">Published & Exported</p>
+            <p className="text-xs font-semibold text-slate-500">Published & Exported</p>
             <p className="text-2xl font-black text-sky-400 font-mono mt-1">
               {overview.publishingStatistics?.publishedVersions || 0} Published
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-500 mt-1">
               {overview.publishingStatistics?.totalAssessments || 0} assessments • {overview.publishingStatistics?.completedExports || 0} exports
             </p>
           </div>
@@ -298,15 +298,15 @@ export const DashboardPage = () => {
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="flex justify-center gap-4 text-xs pt-2 border-t border-slate-800">
+              <div className="flex justify-center gap-4 text-xs pt-2 border-t border-stone-200">
                 {typeChartData.map((item) => (
                   <div key={item.name} className="flex items-center gap-1.5">
                     <span
                       className="w-2.5 h-2.5 rounded-full"
                       style={{ backgroundColor: item.color }}
                     />
-                    <span className="text-slate-400">{item.name}:</span>
-                    <span className="font-semibold text-slate-200">{item.value}</span>
+                    <span className="text-slate-500">{item.name}:</span>
+                    <span className="font-semibold text-slate-800">{item.value}</span>
                   </div>
                 ))}
               </div>
@@ -348,7 +348,7 @@ export const DashboardPage = () => {
               <CardTitle>Recent Educational Documents</CardTitle>
               <NavLink
                 to="/app/documents"
-                className="text-xs font-medium text-emerald-400 hover:text-emerald-300 flex items-center gap-1"
+                className="text-xs font-medium text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
               >
                 View Library <ArrowRight className="w-3.5 h-3.5" />
               </NavLink>
@@ -363,7 +363,7 @@ export const DashboardPage = () => {
                 onAction={() => window.location.assign('/app/studio')}
               />
             ) : (
-              <div className="divide-y divide-slate-800">
+              <div className="divide-y divide-stone-200">
                 {recentDocs.map((doc) => (
                   <div
                     key={doc.id}
@@ -373,7 +373,7 @@ export const DashboardPage = () => {
                       <div className="flex items-center gap-2">
                         <NavLink
                           to={`/app/studio/${doc.id}`}
-                          className="font-semibold text-sm text-slate-100 hover:text-emerald-400 transition-colors"
+                          className="font-semibold text-sm text-slate-900 hover:text-indigo-600 transition-colors"
                         >
                           {doc.title}
                         </NavLink>
@@ -382,8 +382,8 @@ export const DashboardPage = () => {
                         </Badge>
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs text-slate-400 mt-1">
-                        {doc.subject && <span className="text-emerald-400">{doc.subject}</span>}
+                      <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                        {doc.subject && <span className="text-indigo-600">{doc.subject}</span>}
                         {doc.subject && doc.topic && <span>•</span>}
                         {doc.topic && <span>{doc.topic}</span>}
                         <span>•</span>
@@ -412,17 +412,17 @@ export const DashboardPage = () => {
             </CardHeader>
 
             {activity.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">
+              <p className="text-xs text-slate-500 py-4 text-center">
                 No recent activity recorded.
               </p>
             ) : (
               <div className="space-y-3">
                 {activity.slice(0, 7).map((act) => (
                   <div key={act.id} className="flex items-start gap-2.5 text-xs">
-                    <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                    <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
                     <div className="flex-1">
-                      <p className="text-slate-200">{formatActivityText(act)}</p>
-                      <span className="text-[10px] text-slate-400">
+                      <p className="text-slate-800">{formatActivityText(act)}</p>
+                      <span className="text-[10px] text-slate-500">
                         {new Date(act.created_at).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit'

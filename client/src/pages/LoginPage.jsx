@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import {
-  GraduationCap,
+  BookOpenCheck,
   Eye,
   EyeOff,
   Mail,
@@ -57,82 +57,86 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#070a13] flex flex-col justify-center items-center p-4 sm:p-6 lg:p-8 relative">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-emerald-500/10 rounded-full blur-[100px] pointer-events-none -z-10" />
-
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <NavLink to="/" className="inline-flex items-center gap-2.5 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-emerald-950/40">
-              <GraduationCap className="w-6 h-6 text-slate-950" />
+    <div className="min-h-screen bg-[#f8f7f4] flex flex-col justify-center items-center p-4 sm:p-6 lg:p-8">
+      <div className="w-full max-w-md space-y-6">
+        <div className="flex flex-col items-center text-center space-y-2">
+          <NavLink to="/" className="flex items-center gap-2.5 group">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm group-hover:bg-indigo-700 transition-colors">
+              <BookOpenCheck className="w-5 h-5" />
             </div>
-            <span className="font-bold text-xl text-white">SyllabusForge AI</span>
+            <span className="font-bold text-xl tracking-tight text-slate-900">
+              SyllabusForge AI
+            </span>
           </NavLink>
-          <h2 className="text-xl font-bold text-slate-100">Welcome Back</h2>
-          <p className="text-xs text-slate-400 mt-1">Sign in to your educational workspace</p>
+          <h1 className="text-2xl font-bold text-slate-900 pt-2">
+            Educator Sign In
+          </h1>
+          <p className="text-sm text-slate-600">
+            Access your educational document library and assessment studio
+          </p>
         </div>
 
-        <Card className="p-6">
+        <Card className="p-6 sm:p-8 shadow-md">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            {errorMessage && (
+              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-xs text-rose-700">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
             <Input
               label="Work Email"
               type="email"
-              placeholder="educator@university.edu"
+              autoComplete="email"
               leftIcon={Mail}
               error={errors.email?.message}
               {...register('email')}
             />
 
-            <div>
+            <div className="space-y-1">
               <Input
                 label="Password"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="••••••••"
+                autoComplete="current-password"
                 leftIcon={Lock}
-                rightIcon={() => (
+                rightIcon={
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="text-slate-400 hover:text-slate-200"
+                    className="hover:text-slate-800 focus:outline-none"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
-                )}
+                }
                 error={errors.password?.message}
                 {...register('password')}
               />
             </div>
 
-            {errorMessage && (
-              <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
             <Button
               type="submit"
               variant="primary"
-              size="md"
-              className="w-full"
+              size="lg"
               isLoading={isSubmitting}
+              className="w-full"
             >
               Sign In
             </Button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-slate-800 text-center text-xs text-slate-400">
-            Don't have an account?{' '}
-            <NavLink to="/signup" className="text-emerald-400 hover:underline font-medium">
-              Create an account
+          <p className="text-center text-xs text-slate-600 mt-6">
+            Don't have an educator account?{' '}
+            <NavLink to="/signup" className="text-indigo-600 hover:text-indigo-700 font-semibold">
+              Create account
             </NavLink>
-          </div>
+          </p>
         </Card>
 
-        <div className="text-center mt-6">
-          <NavLink to="/" className="text-xs text-slate-400 hover:text-slate-300 transition-colors">
-            &larr; Return to SyllabusForge homepage
+        <div className="text-center">
+          <NavLink to="/" className="text-xs text-slate-500 hover:text-slate-800 transition-colors">
+            ← Return to SyllabusForge homepage
           </NavLink>
         </div>
       </div>

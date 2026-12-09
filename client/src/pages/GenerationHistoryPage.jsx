@@ -83,15 +83,15 @@ export const GenerationHistoryPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200">
         <div>
-          <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             Generation History
             <Badge variant="emerald" size="xs">
               {pagination.total} Batches
             </Badge>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Track assessment generation batches, source document snapshots, and completion statuses.
           </p>
         </div>
@@ -127,7 +127,7 @@ export const GenerationHistoryPage = () => {
 
       {loading ? (
         <div className="flex items-center justify-center py-24">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+          <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
         </div>
       ) : batches.length === 0 ? (
         <EmptyState
@@ -143,7 +143,7 @@ export const GenerationHistoryPage = () => {
             <Card key={b.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm font-bold text-slate-100">{b.assessment_title}</h3>
+                  <h3 className="text-sm font-bold text-slate-900">{b.assessment_title}</h3>
                   <Badge variant={getStatusBadgeVariant(b.status)} size="xs">
                     {b.status.replace('_', ' ')}
                   </Badge>
@@ -154,13 +154,13 @@ export const GenerationHistoryPage = () => {
                   )}
                 </div>
 
-                <div className="flex items-center gap-3 text-xs text-slate-400 flex-wrap">
+                <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
                   <span>
-                    Source: <strong className="text-slate-300">{b.document_title || 'Deleted document'}</strong> (v{b.document_version})
+                    Source: <strong className="text-slate-700">{b.document_title || 'Deleted document'}</strong> (v{b.document_version})
                   </span>
                   <span>•</span>
                   <span>
-                    Questions: <strong className="text-emerald-400">{b.generated_count}</strong> / {b.requested_count}
+                    Questions: <strong className="text-indigo-600">{b.generated_count}</strong> / {b.requested_count}
                   </span>
                   {b.latency_ms && (
                     <>
@@ -200,7 +200,7 @@ export const GenerationHistoryPage = () => {
       )}
 
       {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-slate-800 text-xs text-slate-400">
+        <div className="flex items-center justify-between pt-4 border-t border-stone-200 text-xs text-slate-500">
           <span>
             Page {pagination.page} of {pagination.totalPages}
           </span>

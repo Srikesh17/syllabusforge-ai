@@ -49,7 +49,7 @@ export const AssessmentDetailPage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
       </div>
     );
   }
@@ -72,7 +72,7 @@ export const AssessmentDetailPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200">
         <div className="flex items-center gap-3">
           <NavLink to="/app/generations">
             <Button variant="ghost" size="sm" className="px-2">
@@ -80,13 +80,13 @@ export const AssessmentDetailPage = () => {
             </Button>
           </NavLink>
           <div>
-            <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
               {batch.assessment_title}
               <Badge variant={batch.status === 'completed' ? 'emerald' : batch.status === 'failed' ? 'rose' : 'amber'} size="xs">
                 {batch.status}
               </Badge>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Source: {batch.document_title || 'Document'} (v{batch.document_version}) • Created {new Date(batch.created_at).toLocaleString()}
             </p>
           </div>
@@ -101,21 +101,21 @@ export const AssessmentDetailPage = () => {
 
       <Card className="p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex flex-wrap items-center gap-4">
-          <span className="flex items-center gap-1.5 text-slate-300">
-            <FileText className="w-4 h-4 text-emerald-400" />
-            Generated: <strong className="text-white">{batch.generated_count}</strong> / {batch.requested_count}
+          <span className="flex items-center gap-1.5 text-slate-700">
+            <FileText className="w-4 h-4 text-indigo-600" />
+            Generated: <strong className="text-slate-900">{batch.generated_count}</strong> / {batch.requested_count}
           </span>
-          <span className="text-slate-400">
-            Type: <strong className="text-slate-200">{batch.configuration?.questionType}</strong>
+          <span className="text-slate-500">
+            Type: <strong className="text-slate-800">{batch.configuration?.questionType}</strong>
           </span>
-          <span className="text-slate-400">
-            Difficulty: <strong className="text-slate-200">{batch.configuration?.difficulty}</strong>
+          <span className="text-slate-500">
+            Difficulty: <strong className="text-slate-800">{batch.configuration?.difficulty}</strong>
           </span>
-          <span className="text-slate-400">
-            Bloom's: <strong className="text-slate-200">{batch.configuration?.bloomLevel}</strong>
+          <span className="text-slate-500">
+            Bloom's: <strong className="text-slate-800">{batch.configuration?.bloomLevel}</strong>
           </span>
           {batch.latency_ms && (
-            <span className="flex items-center gap-1 text-slate-400 font-mono">
+            <span className="flex items-center gap-1 text-slate-500 font-mono">
               <Clock className="w-3.5 h-3.5" /> {(batch.latency_ms / 1000).toFixed(1)}s
             </span>
           )}
@@ -126,7 +126,7 @@ export const AssessmentDetailPage = () => {
       </Card>
 
       {questions.length === 0 ? (
-        <Card className="p-8 text-center text-slate-400 text-sm">
+        <Card className="p-8 text-center text-slate-500 text-sm">
           No questions were persisted for this generation batch.
         </Card>
       ) : (

@@ -14,7 +14,7 @@ export const Input = forwardRef(({
   return (
     <div className="w-full flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-xs font-semibold text-slate-300">
+        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">
           {label}
         </label>
       )}
@@ -28,10 +28,10 @@ export const Input = forwardRef(({
           id={inputId}
           ref={ref}
           type={type}
-          className={`w-full bg-slate-900/90 text-slate-100 placeholder-slate-500 text-sm rounded-lg border ${
+          className={`w-full bg-white text-slate-900 placeholder-slate-400 text-sm rounded-lg border ${
             error
               ? 'border-rose-500 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-              : 'border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500'
+              : 'border-stone-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500'
           } ${LeftIcon ? 'pl-9' : 'pl-3.5'} ${RightIcon ? 'pr-10' : 'pr-3.5'} py-2 transition-colors focus:outline-none ${className}`}
           {...props}
         />
@@ -42,12 +42,12 @@ export const Input = forwardRef(({
         )}
       </div>
       {error && (
-        <span className="text-xs text-rose-400 font-medium">
+        <span className="text-xs text-rose-600 font-medium">
           {error}
         </span>
       )}
       {!error && helperText && (
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-500">
           {helperText}
         </span>
       )}

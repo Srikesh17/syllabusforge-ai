@@ -39,19 +39,19 @@ export const ExportDialog = ({ isOpen, onClose, versionId, assessmentTitle, vers
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-50 backdrop-blur-sm p-4">
+      <div className="w-full max-w-lg rounded-2xl bg-white border border-stone-200 shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200">
           <div>
-            <h3 className="text-base font-bold text-white">Export Published Assessment</h3>
-            <p className="text-xs text-slate-400">
+            <h3 className="text-base font-bold text-slate-900">Export Published Assessment</h3>
+            <p className="text-xs text-slate-500">
               {assessmentTitle} (v{versionNumber})
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-stone-100"
           >
             <X className="w-4 h-4" />
           </button>
@@ -59,7 +59,7 @@ export const ExportDialog = ({ isOpen, onClose, versionId, assessmentTitle, vers
 
         <div className="p-6 space-y-5">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
               Export Format
             </label>
             <div className="grid grid-cols-3 gap-2.5">
@@ -73,13 +73,13 @@ export const ExportDialog = ({ isOpen, onClose, versionId, assessmentTitle, vers
                     onClick={() => setFormat(item.id)}
                     className={`p-3 rounded-xl border text-left transition-all ${
                       active
-                        ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-300'
-                        : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                        ? 'bg-indigo-600/10 border-indigo-500/50 text-indigo-700'
+                        : 'bg-stone-50 border-stone-200 text-slate-700 hover:border-stone-300'
                     }`}
                   >
                     <Icon className="w-5 h-5 mb-1.5" />
                     <div className="text-xs font-semibold">{item.label}</div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">{item.desc}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
                   </button>
                 );
               })}
@@ -87,7 +87,7 @@ export const ExportDialog = ({ isOpen, onClose, versionId, assessmentTitle, vers
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
               Audience Variant
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -96,12 +96,12 @@ export const ExportDialog = ({ isOpen, onClose, versionId, assessmentTitle, vers
                 onClick={() => setVariant('student')}
                 className={`p-3.5 rounded-xl border text-left transition-all ${
                   variant === 'student'
-                    ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-300'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                    ? 'bg-indigo-600/10 border-indigo-500/50 text-indigo-700'
+                    : 'bg-stone-50 border-stone-200 text-slate-700 hover:border-stone-300'
                 }`}
               >
                 <div className="text-sm font-semibold">Student Paper</div>
-                <div className="text-xs text-slate-400 mt-1">
+                <div className="text-xs text-slate-500 mt-1">
                   Excludes answer keys, explanations, and audit notes.
                 </div>
               </button>
@@ -110,12 +110,12 @@ export const ExportDialog = ({ isOpen, onClose, versionId, assessmentTitle, vers
                 onClick={() => setVariant('educator')}
                 className={`p-3.5 rounded-xl border text-left transition-all ${
                   variant === 'educator'
-                    ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-300'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                    ? 'bg-indigo-600/10 border-indigo-500/50 text-indigo-700'
+                    : 'bg-stone-50 border-stone-200 text-slate-700 hover:border-stone-300'
                 }`}
               >
                 <div className="text-sm font-semibold">Educator Answer Key</div>
-                <div className="text-xs text-slate-400 mt-1">
+                <div className="text-xs text-slate-500 mt-1">
                   Includes solutions, corrected code, and explanations.
                 </div>
               </button>
@@ -130,11 +130,11 @@ export const ExportDialog = ({ isOpen, onClose, versionId, assessmentTitle, vers
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-800 bg-slate-950/40">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-stone-200 bg-stone-50">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800"
+            className="px-4 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-stone-100"
           >
             Cancel
           </button>
@@ -142,7 +142,7 @@ export const ExportDialog = ({ isOpen, onClose, versionId, assessmentTitle, vers
             type="button"
             disabled={exporting}
             onClick={handleExport}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 text-xs font-bold transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-slate-900 text-xs font-bold transition-colors"
           >
             <Download className="w-4 h-4" />
             {exporting ? 'Generating...' : `Download ${format.toUpperCase()}`}

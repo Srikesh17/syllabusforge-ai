@@ -91,25 +91,25 @@ export const ProfilePage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
       </div>
     );
   }
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <div className="pb-4 border-b border-slate-800">
-        <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+      <div className="pb-4 border-b border-stone-200">
+        <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
           Educator Profile & Settings
         </h2>
-        <p className="text-xs text-slate-400 mt-0.5">
+        <p className="text-xs text-slate-500 mt-0.5">
           Manage your personal information, institutional affiliation, and workspace preferences.
         </p>
       </div>
 
       {successMessage && (
-        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-indigo-600/10 border border-indigo-500/30 text-indigo-700 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
           <span>{successMessage}</span>
         </div>
       )}
@@ -123,18 +123,18 @@ export const ProfilePage = () => {
 
       <Card className="p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-slate-950 text-xl font-black shadow-lg shadow-emerald-950/40">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-slate-900 text-xl font-black shadow-lg shadow-emerald-950/40">
             {initials}
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-lg font-bold text-slate-100">{fullName}</h3>
+              <h3 className="text-lg font-bold text-slate-900">{fullName}</h3>
               <Badge variant="emerald" size="xs">
                 {role}
               </Badge>
             </div>
-            <p className="text-xs text-slate-400 mt-1">{email}</p>
-            <div className="flex items-center gap-4 text-[11px] text-slate-400 mt-2">
+            <p className="text-xs text-slate-500 mt-1">{email}</p>
+            <div className="flex items-center gap-4 text-[11px] text-slate-500 mt-2">
               {organization && (
                 <span className="flex items-center gap-1">
                   <Building className="w-3.5 h-3.5 text-teal-400" />
@@ -143,7 +143,7 @@ export const ProfilePage = () => {
               )}
               {designation && (
                 <span className="flex items-center gap-1">
-                  <Briefcase className="w-3.5 h-3.5 text-slate-400" />
+                  <Briefcase className="w-3.5 h-3.5 text-slate-500" />
                   {designation}
                 </span>
               )}
@@ -155,7 +155,7 @@ export const ProfilePage = () => {
       <Card className="p-6">
         <CardHeader className="pb-3 mb-4">
           <CardTitle>
-            <User className="w-4 h-4 text-emerald-400" />
+            <User className="w-4 h-4 text-indigo-600" />
             Profile Details
           </CardTitle>
         </CardHeader>
@@ -166,7 +166,7 @@ export const ProfilePage = () => {
               label="Full Name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="Dr. Jane Smith"
+              placeholder=""
             />
             <Input
               label="Email Address"
@@ -181,13 +181,13 @@ export const ProfilePage = () => {
               label="Organization / University"
               value={organization}
               onChange={(e) => setOrganization(e.target.value)}
-              placeholder="Stanford University"
+              placeholder=""
             />
             <Input
               label="Designation / Title"
               value={designation}
               onChange={(e) => setDesignation(e.target.value)}
-              placeholder="Professor of Computer Science"
+              placeholder=""
             />
           </div>
 
@@ -196,7 +196,7 @@ export const ProfilePage = () => {
               label="Specialization / Department"
               value={specialization}
               onChange={(e) => setSpecialization(e.target.value)}
-              placeholder="Algorithms & Data Structures"
+              placeholder=""
             />
             <Input
               label="Timezone"
@@ -207,19 +207,19 @@ export const ProfilePage = () => {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-slate-300">
+            <label className="text-xs font-semibold text-slate-700">
               Biography / Teaching Background
             </label>
             <textarea
               rows={4}
-              className="w-full bg-slate-900/90 text-slate-100 text-xs rounded-lg border border-slate-800 p-3 leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors"
-              placeholder="Brief professional background or curriculum focus..."
+              className="w-full bg-white text-slate-900 text-xs rounded-lg border border-stone-200 p-3 leading-relaxed focus:border-indigo-500 focus:outline-none transition-colors"
+              placeholder=""
               value={bio}
               onChange={(e) => setBio(e.target.value)}
             />
           </div>
 
-          <div className="flex justify-end pt-3 border-t border-slate-800">
+          <div className="flex justify-end pt-3 border-t border-stone-200">
             <Button
               type="submit"
               variant="primary"

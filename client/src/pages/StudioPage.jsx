@@ -349,14 +349,14 @@ export const StudioPage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200">
         <div className="flex items-center gap-3">
           <NavLink to="/app/documents">
             <Button variant="ghost" size="sm" className="px-2" title="Return to Document Library">
@@ -364,13 +364,13 @@ export const StudioPage = () => {
             </Button>
           </NavLink>
           <div>
-            <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
               Content Studio
               <Badge variant="auto" size="xs">
                 {status}
               </Badge>
             </h2>
-            <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+            <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
               <span>{saveStatus}</span>
               <span>•</span>
               <span className="font-mono">{wordCount} words</span>
@@ -448,7 +448,7 @@ export const StudioPage = () => {
           <Card className="p-5 space-y-4">
             <CardHeader className="pb-3 mb-1">
               <CardTitle>
-                <FileText className="w-4 h-4 text-emerald-400" />
+                <FileText className="w-4 h-4 text-indigo-600" />
                 Educational Source Material
               </CardTitle>
             </CardHeader>
@@ -457,7 +457,7 @@ export const StudioPage = () => {
               label="Document Title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Asynchronous JavaScript & Promises"
+              placeholder="Document title"
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -465,24 +465,24 @@ export const StudioPage = () => {
                 label="Subject / Course"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                placeholder="e.g. Web Engineering"
+                placeholder="Subject"
               />
 
               <Input
                 label="Topic"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                placeholder="e.g. Event Loop"
+                placeholder="Topic"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-300">
+              <label className="text-xs font-semibold text-slate-700">
                 Learning Objectives
               </label>
               <textarea
                 rows={2}
-                className="w-full bg-slate-900/90 text-slate-100 text-xs rounded-lg border border-slate-800 p-2.5 leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors"
+                className="w-full bg-white text-slate-900 text-xs rounded-lg border border-stone-200 p-2.5 leading-relaxed focus:border-indigo-500 focus:outline-none transition-colors"
                 placeholder="What will learners understand or be able to apply after this topic?"
                 value={learningObjectives}
                 onChange={(e) => setLearningObjectives(e.target.value)}
@@ -490,12 +490,12 @@ export const StudioPage = () => {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-300">
+              <label className="text-xs font-semibold text-slate-700">
                 Source Content
               </label>
               <textarea
                 rows={14}
-                className="w-full bg-slate-950/70 text-slate-100 font-mono text-xs rounded-lg border border-slate-800 p-4 leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors resize-y"
+                className="w-full bg-stone-50 text-slate-900 font-mono text-xs rounded-lg border border-stone-200 p-4 leading-relaxed focus:border-indigo-500 focus:outline-none transition-colors resize-y"
                 placeholder="Draft lecture notes, programming concept explanations, syllabus summaries, and code snippets here..."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
@@ -503,7 +503,7 @@ export const StudioPage = () => {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-300">
+              <label className="text-xs font-semibold text-slate-700">
                 Tags (Up to 10)
               </label>
               <Input
@@ -517,14 +517,14 @@ export const StudioPage = () => {
                   {tags.map((t) => (
                     <span
                       key={t}
-                      className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700"
+                      className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-stone-100 text-slate-800 border border-stone-300"
                     >
-                      <Tag className="w-2.5 h-2.5 text-emerald-400" />
+                      <Tag className="w-2.5 h-2.5 text-indigo-600" />
                       {t}
                       <button
                         type="button"
                         onClick={() => handleRemoveTag(t)}
-                        className="text-slate-400 hover:text-rose-400 ml-1"
+                        className="text-slate-500 hover:text-rose-400 ml-1"
                       >
                         &times;
                       </button>
@@ -559,13 +559,13 @@ export const StudioPage = () => {
           {genQuestions.length > 0 && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-100">
+                <h3 className="text-sm font-bold text-slate-900">
                   Generated Assessment ({genQuestions.length})
                 </h3>
                 {genBatch?.id && (
                   <NavLink
                     to={`/app/generations/${genBatch.id}`}
-                    className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-medium"
+                    className="text-xs text-indigo-600 hover:text-indigo-700 flex items-center gap-1 font-medium"
                   >
                     Open Full View <ExternalLink className="w-3.5 h-3.5" />
                   </NavLink>

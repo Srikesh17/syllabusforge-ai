@@ -1,390 +1,274 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import {
+  BookOpenCheck,
   Sparkles,
   ShieldCheck,
-  CheckCircle2,
-  FileText,
-  Layers,
+  UserCheck,
+  FileDown,
+  BarChart3,
   ArrowRight,
-  TrendingUp,
-  Cpu,
-  GraduationCap,
-  Sliders,
-  Check
+  CheckCircle2,
+  Layers
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
-import { Badge } from '../components/ui/Badge';
-import { Footer } from '../components/layout/Footer';
 
 export const LandingPage = () => {
+  const workflowSteps = [
+    { step: '01', title: 'Author Source Notes', desc: 'Organize lecture notes, code snippets, and learning objectives into versioned documents.' },
+    { step: '02', title: 'Generate Questions', desc: 'Produce MCQs and debugging tasks mapped to difficulty and Bloom’s Taxonomy.' },
+    { step: '03', title: 'Critic Quality Audit', desc: 'Independent rubric evaluation flags unsupported claims, weak distractors, and ambiguities.' },
+    { step: '04', title: 'Human-in-the-Loop Review', desc: 'Educators edit, resolve audit findings, and approve exact question revisions.' },
+    { step: '05', title: 'Publish & Export', desc: 'Freeze immutable assessment versions and export Student Papers or Educator Answer Keys.' }
+  ];
+
+  const pillars = [
+    {
+      icon: Sparkles,
+      accent: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+      title: 'Source-Grounded Generation',
+      desc: 'Every generated MCQ and debugging challenge is anchored to an immutable source snapshot with verbatim evidence quotes.'
+    },
+    {
+      icon: ShieldCheck,
+      accent: 'bg-amber-50 text-amber-700 border-amber-200',
+      title: 'Independent Critic Auditing',
+      desc: 'A separate Critic pass scores factual consistency, answer accuracy, distractor quality, and cognitive alignment across 8 dimensions.'
+    },
+    {
+      icon: UserCheck,
+      accent: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      title: 'Educator Approval Gate',
+      desc: 'Unresolved critical issues block publication. Educators retain final editorial authority with full revision and decision history.'
+    }
+  ];
+
   return (
-    <div className="min-h-screen bg-[#070a13] text-slate-100 flex flex-col selection:bg-emerald-500 selection:text-white">
-      <header className="sticky top-0 z-40 bg-[#070a13]/85 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-8 h-16 flex items-center justify-between">
-        <NavLink to="/" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-emerald-950/40">
-            <GraduationCap className="w-5 h-5 text-slate-950" />
+    <div className="min-h-screen bg-[#f8f7f4] text-slate-900">
+      <header className="sticky top-0 z-30 bg-[#f8f7f4]/90 backdrop-blur-md border-b border-stone-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+              <BookOpenCheck className="w-5 h-5" />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-bold text-base tracking-tight text-slate-900">
+                SyllabusForge AI
+              </span>
+              <span className="text-[11px] text-slate-500 font-medium hidden sm:block">
+                Assessment Studio & Quality Auditor
+              </span>
+            </div>
           </div>
-          <span className="font-bold text-base tracking-tight text-white flex items-center gap-1.5">
-            SyllabusForge
-            <span className="text-[10px] uppercase font-mono px-1 py-0.2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded">
-              AI
-            </span>
-          </span>
-        </NavLink>
 
-        <nav className="hidden md:flex items-center gap-6 text-sm text-slate-400 font-medium">
-          <a href="#features" className="hover:text-emerald-400 transition-colors">Features</a>
-          <a href="#how-it-works" className="hover:text-emerald-400 transition-colors">How It Works</a>
-          <a href="#benefits" className="hover:text-emerald-400 transition-colors">Benefits</a>
-        </nav>
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+            <a href="#architecture" className="hover:text-indigo-600 transition-colors">Architecture</a>
+            <a href="#workflow" className="hover:text-indigo-600 transition-colors">Workflow</a>
+            <a href="#exports" className="hover:text-indigo-600 transition-colors">Publishing & Exports</a>
+          </nav>
 
-        <div className="flex items-center gap-3">
-          <NavLink to="/login">
-            <Button variant="ghost" size="sm">
-              Log In
-            </Button>
-          </NavLink>
-          <NavLink to="/signup">
-            <Button variant="primary" size="sm" rightIcon={ArrowRight}>
-              Get Started
-            </Button>
-          </NavLink>
+          <div className="flex items-center gap-3">
+            <NavLink to="/login">
+              <Button variant="ghost" size="sm">Log In</Button>
+            </NavLink>
+            <NavLink to="/signup">
+              <Button variant="primary" size="sm" rightIcon={ArrowRight}>Get Started</Button>
+            </NavLink>
+          </div>
         </div>
       </header>
 
-      <section className="relative pt-20 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full text-center overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-gradient-to-tr from-emerald-500/10 to-teal-500/10 blur-[120px] rounded-full pointer-events-none -z-10" />
-
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 mb-8">
-          <span className="w-2 h-2 rounded-full bg-emerald-400" />
-          <span className="font-semibold text-emerald-400">Educational Assessment Engineering</span>
-        </div>
-
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-[1.15] mb-6">
-          Create Better Assessments with{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-200">
-            AI-Powered Generation
-          </span>{' '}
-          & Auditing.
-        </h1>
-
-        <p className="text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed mb-10">
-          Transform technical learning content into structured assessments, validate quality with AI auditing, and streamline expert review workflows.
-        </p>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-16">
-          <NavLink to="/signup" className="w-full sm:w-auto">
-            <Button variant="primary" size="lg" className="w-full" rightIcon={ArrowRight}>
-              Get Started Free
-            </Button>
-          </NavLink>
-          <NavLink to="/login" className="w-full sm:w-auto">
-            <Button variant="outline" size="lg" className="w-full">
-              Sign In to Account
-            </Button>
-          </NavLink>
-        </div>
-
-        <div className="relative max-w-5xl mx-auto rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6 shadow-2xl backdrop-blur-md">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800 text-xs text-slate-400">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-rose-500/80" />
-              <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-              <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-              <span className="ml-2 font-mono text-slate-400">syllabusforge://studio/assessment-flow</span>
-            </div>
-            <Badge variant="emerald" size="xs">Structured Evaluation</Badge>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4 text-left">
-            <div className="md:col-span-5 bg-slate-950/90 border border-slate-800 rounded-xl p-4 font-mono text-xs">
-              <div className="flex items-center justify-between text-slate-400 pb-2 border-b border-slate-800 mb-3">
-                <span className="flex items-center gap-1.5 text-slate-300">
-                  <FileText className="w-3.5 h-3.5 text-teal-400" /> Source Lecture Notes
-                </span>
-                <span className="text-[10px] text-emerald-400">Python 3 Scope</span>
+      <main>
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 lg:pt-20 lg:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold">
+                <span>Generator–Critic Assessment Engineering</span>
               </div>
-              <p className="text-slate-400 leading-relaxed text-[11px]">
-                Default arguments in Python functions are evaluated once when defined. Using mutable objects creates shared state between successive calls.
+
+              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+                Create Better Assessments. With AI and Human Expertise.
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                Transform educational source material into structured assessments using source-grounded AI generation, independent quality auditing, and educator-controlled approval.
               </p>
-              <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-                <span>Bloom: Analyze</span>
-                <span className="text-emerald-400 font-semibold">10 Questions Target</span>
-              </div>
-            </div>
 
-            <div className="md:col-span-2 flex flex-col items-center justify-center py-4">
-              <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-2">
-                <Cpu className="w-4 h-4" />
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <NavLink to="/signup">
+                  <Button variant="primary" size="lg" rightIcon={ArrowRight}>
+                    Create Educator Account
+                  </Button>
+                </NavLink>
+                <NavLink to="/login">
+                  <Button variant="outline" size="lg">
+                    Sign In
+                  </Button>
+                </NavLink>
               </div>
-              <span className="text-[11px] text-emerald-300 font-medium text-center">Critic Engine</span>
-              <span className="text-[10px] text-slate-400 text-center">Quality Verification</span>
-            </div>
 
-            <div className="md:col-span-5 bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-800 mb-2">
-                <span className="font-semibold text-slate-200">Structured Assessment Card</span>
-                <Badge variant="emerald" size="xs">Score: 94/100</Badge>
-              </div>
-              <p className="text-slate-300 text-xs font-medium mb-2">
-                What is the output of calling <code className="text-teal-300 font-mono">append_item(1)</code> then <code className="text-teal-300 font-mono">append_item(2)</code>?
-              </p>
-              <div className="space-y-1 text-[11px]">
-                <div className="p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-400">A. [1] and [2]</div>
-                <div className="p-1.5 rounded bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 font-semibold flex items-center justify-between">
-                  <span>B. [1] and [1, 2]</span>
-                  <Check className="w-3.5 h-3.5" />
+              <div className="pt-4 grid grid-cols-2 sm:grid-cols-3 gap-4 border-t border-stone-200 text-xs text-slate-600">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <span>Verbatim Source Grounding</span>
                 </div>
-                <div className="p-1.5 rounded bg-slate-900 border border-slate-800 text-slate-400">C. [1, 2] and [1, 2]</div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <span>Immutable Revisions</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <span>PDF, CSV & JSON Exports</span>
+                </div>
               </div>
-              <div className="mt-3 pt-2 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-400">
-                <span>Distractor Quality: 92%</span>
-                <span className="text-emerald-400 font-medium">Ready for Review</span>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl bg-white border border-stone-200 shadow-xl shadow-stone-200/60 overflow-hidden">
+                <div className="px-5 py-3.5 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Layers className="w-4 h-4 text-indigo-600" />
+                    <span className="text-xs font-semibold text-slate-700">
+                      Assessment Quality Pipeline
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Human Gate Active
+                  </span>
+                </div>
+
+                <div className="p-6 space-y-4">
+                  <div className="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-slate-800">1. Source Snapshot</span>
+                      <span className="font-mono text-slate-500">Bloom: Analyze</span>
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Default arguments in Python functions are evaluated once when defined. Using mutable objects creates shared state across calls.
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-indigo-900">2. Critic Quality Audit</span>
+                      <span className="font-mono font-bold text-indigo-700">Score: 94 / 100</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-[11px]">
+                      <div className="bg-white px-2.5 py-1.5 rounded border border-indigo-100 text-slate-700">
+                        Factual: <strong className="text-indigo-700">Pass</strong>
+                      </div>
+                      <div className="bg-white px-2.5 py-1.5 rounded border border-indigo-100 text-slate-700">
+                        Grounding: <strong className="text-indigo-700">Exact</strong>
+                      </div>
+                      <div className="bg-white px-2.5 py-1.5 rounded border border-indigo-100 text-slate-700">
+                        Critical: <strong className="text-emerald-700">0</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between">
+                    <div>
+                      <div className="text-xs font-semibold text-amber-900">3. Educator Approval & Export</div>
+                      <div className="text-[11px] text-amber-800 mt-0.5">
+                        Student Paper strips answer keys • Educator Key includes explanations
+                      </div>
+                    </div>
+                    <FileDown className="w-5 h-5 text-amber-700 shrink-0" />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="features" className="py-20 bg-slate-950/60 border-y border-slate-900 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-xs uppercase font-mono tracking-widest text-emerald-400 mb-2">
-              Core Architecture
+        <section id="architecture" className="bg-white border-y border-stone-200 py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                Built for Rigorous Educational Content Operations
+              </h2>
+              <p className="text-sm text-slate-600 mt-2">
+                Three tightly coupled layers ensure AI generation remains auditable, editable, and accountable to educators.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {pillars.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.title} className="p-6 rounded-2xl bg-[#f8f7f4] border border-stone-200 space-y-3">
+                    <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${item.accent}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section id="workflow" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+              End-to-End Assessment Workflow
             </h2>
-            <h3 className="text-3xl font-bold text-white tracking-tight">
-              Three Pillars of Assessment Rigor
-            </h3>
-            <p className="text-slate-400 text-sm mt-3">
-              Engineered specifically to solve hallucination, distractor ambiguity, and curriculum misalignment in technical education.
+            <p className="text-sm text-slate-600 mt-2">
+              From syllabus notes to immutable published exams with full revision history.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-7 hover:border-slate-700 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-6 border border-emerald-500/20">
-                <Sparkles className="w-6 h-6" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {workflowSteps.map((s) => (
+              <div key={s.step} className="p-5 rounded-xl bg-white border border-stone-200 shadow-sm space-y-2">
+                <div className="text-xs font-mono font-bold text-indigo-600">{s.step}</div>
+                <h3 className="text-sm font-bold text-slate-900">{s.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{s.desc}</p>
               </div>
-              <h4 className="text-lg font-bold text-slate-100 mb-2">Question Generator</h4>
-              <p className="text-sm text-slate-400 leading-relaxed mb-4">
-                Converts unstructured lecture transcripts, course repositories, and syllabus modules into structured technical assessments.
+            ))}
+          </div>
+        </section>
+
+        <section id="exports" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <div className="p-8 sm:p-10 rounded-2xl bg-indigo-950 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-300">
+                <BarChart3 className="w-4 h-4" />
+                <span>Analytics, Evaluation & n8n Automation Ready</span>
+              </div>
+              <h2 className="text-2xl font-bold">
+                Start authoring and auditing technical assessments today.
+              </h2>
+              <p className="text-sm text-indigo-200">
+                Create an educator workspace to manage documents, run Generator–Critic audits, review revisions, and export published assessments.
               </p>
-              <ul className="space-y-2 text-xs text-slate-300">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  Bloom Taxonomy cognitive alignment
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  Code block evaluation
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  Context citations
-                </li>
-              </ul>
             </div>
-
-            <div className="bg-slate-900/70 border border-emerald-500/30 rounded-2xl p-7 shadow-lg shadow-emerald-950/30 hover:border-emerald-500/50 transition-all relative">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center mb-6 border border-teal-500/20">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <h4 className="text-lg font-bold text-slate-100 mb-2">Quality Auditor</h4>
-              <p className="text-sm text-slate-400 leading-relaxed mb-4">
-                A multi-dimensional critic engine auditing questions across consistency, grounding, and distractor plausibility.
-              </p>
-              <ul className="space-y-2 text-xs text-slate-300">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-teal-400 shrink-0" />
-                  Answer Consistency verification
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-teal-400 shrink-0" />
-                  Distractor plausibility check
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-teal-400 shrink-0" />
-                  Source grounding verification
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-7 hover:border-slate-700 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center mb-6 border border-sky-500/20">
-                <Layers className="w-6 h-6" />
-              </div>
-              <h4 className="text-lg font-bold text-slate-100 mb-2">Educator Review Workflow</h4>
-              <p className="text-sm text-slate-400 leading-relaxed mb-4">
-                Keeps Subject Matter Experts firmly in control with rapid triage tooling, inline explanation updates, and approvals.
-              </p>
-              <ul className="space-y-2 text-xs text-slate-300">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />
-                  Direct editorial control
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />
-                  Centralized document repository
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />
-                  Standardized schema management
-                </li>
-              </ul>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <NavLink to="/signup">
+                <Button variant="accent" size="lg" rightIcon={ArrowRight}>
+                  Get Started
+                </Button>
+              </NavLink>
+              <NavLink to="/login">
+                <Button variant="outline" size="lg" className="!bg-indigo-900/60 !text-white !border-indigo-700 hover:!bg-indigo-900">
+                  Log In
+                </Button>
+              </NavLink>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <section id="how-it-works" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="text-xs uppercase font-mono tracking-widest text-emerald-400 mb-2">
-            Execution Lifecycle
-          </h2>
-          <h3 className="text-3xl font-bold text-white tracking-tight">
-            How SyllabusForge Operates
-          </h3>
-          <p className="text-slate-400 text-sm mt-3">
-            From raw curriculum notes to verified assessment pools in 5 structured steps.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {[
-            {
-              step: '01',
-              title: 'Upload Notes',
-              desc: 'Store lecture transcripts, textbook chapters, or syllabus documents.',
-              icon: FileText
-            },
-            {
-              step: '02',
-              title: 'Configure Scope',
-              desc: 'Select cognitive level, topic focus, and question parameters.',
-              icon: Sparkles
-            },
-            {
-              step: '03',
-              title: 'Audit Quality',
-              desc: 'Critic evaluates consistency, distractors, and grounding.',
-              icon: ShieldCheck
-            },
-            {
-              step: '04',
-              title: 'Human Review',
-              desc: 'Educator reviews findings and validates question integrity.',
-              icon: Sliders
-            },
-            {
-              step: '05',
-              title: 'Export',
-              desc: 'Package verified items for institutional systems.',
-              icon: CheckCircle2
-            }
-          ].map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div key={idx} className="relative p-5 rounded-xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-2xl font-black font-mono text-slate-700">{item.step}</span>
-                    <Icon className="w-5 h-5 text-emerald-400" />
-                  </div>
-                  <h4 className="text-sm font-bold text-slate-100 mb-2">{item.title}</h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section id="benefits" className="py-20 bg-slate-950/60 border-t border-slate-900 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400 font-semibold mb-4">
-              <TrendingUp className="w-3.5 h-3.5" /> High-Trust Educational Throughput
-            </div>
-            <h3 className="text-3xl font-extrabold text-white tracking-tight mb-4">
-              Designed for Curriculum Teams Demanding Zero Defect Rates
-            </h3>
-            <p className="text-slate-400 text-sm leading-relaxed mb-6">
-              SyllabusForge AI provides structured quality controls allowing educational institutions to scale question banks with confidence.
-            </p>
-
-            <div className="grid grid-cols-2 gap-6 pt-4 border-t border-slate-800">
-              <div>
-                <p className="text-3xl font-black text-emerald-400 font-mono">65%</p>
-                <p className="text-xs font-semibold text-slate-200 mt-1">Review Time Reduction</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">SMEs focus on flagged issues rather than manual proofreading.</p>
-              </div>
-              <div>
-                <p className="text-3xl font-black text-teal-400 font-mono">&gt;98%</p>
-                <p className="text-xs font-semibold text-slate-200 mt-1">Distractor Plausibility</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Automated criticism eliminates trivial throwaway multiple-choice options.</p>
-              </div>
-            </div>
+      <footer className="border-t border-stone-200 bg-white py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="flex items-center gap-2 font-semibold text-slate-700">
+            <BookOpenCheck className="w-4 h-4 text-indigo-600" />
+            <span>SyllabusForge AI</span>
           </div>
-
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h4 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              SyllabusForge Quality Auditor Dimensions
-            </h4>
-            
-            <div className="space-y-3">
-              {[
-                { name: 'Answer Consistency', score: 98, desc: 'Verified code AST output and unambiguous keys' },
-                { name: 'Source Grounding', score: 95, desc: 'Strict verification against submitted syllabus notes' },
-                { name: 'Distractor Quality', score: 92, desc: 'Diagnostic distractors reflecting real learner misconceptions' },
-                { name: 'Question Clarity', score: 94, desc: 'Negative stem detection and phrasing hygiene' },
-                { name: 'Bloom Alignment', score: 91, desc: 'Accurate cognitive leveling (Apply / Analyze / Evaluate)' },
-              ].map((dim, i) => (
-                <div key={i} className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/80">
-                  <div className="flex justify-between items-center text-xs mb-1.5">
-                    <span className="font-semibold text-slate-200">{dim.name}</span>
-                    <span className="font-mono text-emerald-400 font-bold">{dim.score}%</span>
-                  </div>
-                  <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mb-1.5">
-                    <div
-                      className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full"
-                      style={{ width: `${dim.score}%` }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-slate-400">{dim.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+          <div>AI-Assisted Assessment Generation, Quality Auditing & Human Review Platform</div>
         </div>
-      </section>
-
-      <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full text-center">
-        <div className="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden">
-          <h3 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-4">
-            Start Managing Educational Content
-          </h3>
-          <p className="text-slate-400 text-sm sm:text-base max-w-xl mx-auto mb-8">
-            Create an educator account to author course material, manage documents, and prepare high-fidelity assessments.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
-            <NavLink to="/signup" className="w-full sm:w-auto">
-              <Button variant="primary" size="lg" className="w-full" rightIcon={ArrowRight}>
-                Create Account
-              </Button>
-            </NavLink>
-            <NavLink to="/login" className="w-full sm:w-auto">
-              <Button variant="outline" size="lg" className="w-full">
-                Sign In
-              </Button>
-            </NavLink>
-          </div>
-        </div>
-      </section>
-
-      <Footer />
+      </footer>
     </div>
   );
 };

@@ -8,14 +8,14 @@ export const GenerationProgress = ({ stage, status, error, warnings, onRetry, is
 
   if (stage === 'submitting' || stage === 'generating') {
     return (
-      <Card className="p-5 border-emerald-500/30 bg-emerald-500/5">
+      <Card className="p-5 border-indigo-500/30 bg-indigo-600/5">
         <div className="flex items-center gap-3">
-          <Loader2 className="w-5 h-5 text-emerald-400 animate-spin shrink-0" />
+          <Loader2 className="w-5 h-5 text-indigo-600 animate-spin shrink-0" />
           <div>
-            <p className="text-sm font-semibold text-slate-100">
+            <p className="text-sm font-semibold text-slate-900">
               {stage === 'submitting' ? 'Submitting generation request...' : 'Generating and validating questions...'}
             </p>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Constructing source-grounded questions and verifying schema constraints.
             </p>
           </div>
@@ -31,7 +31,7 @@ export const GenerationProgress = ({ stage, status, error, warnings, onRetry, is
           <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div className="text-xs space-y-1">
             <p className="text-sm font-semibold text-amber-200">Insufficient Source Material</p>
-            <p className="text-slate-300">
+            <p className="text-slate-700">
               {warnings?.[0] || 'The supplied source document does not contain enough information to support the requested assessment.'}
             </p>
           </div>
@@ -48,7 +48,7 @@ export const GenerationProgress = ({ stage, status, error, warnings, onRetry, is
             <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
               <p className="text-sm font-semibold text-rose-200">Generation Failed</p>
-              <p className="text-slate-300">
+              <p className="text-slate-700">
                 {error || warnings?.[0] || 'Unable to generate valid questions for this batch.'}
               </p>
             </div>
@@ -72,9 +72,9 @@ export const GenerationProgress = ({ stage, status, error, warnings, onRetry, is
 
   if (status === 'completed') {
     return (
-      <Card className="p-4 border-emerald-500/30 bg-emerald-500/5">
-        <div className="flex items-center gap-2.5 text-xs text-emerald-300">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+      <Card className="p-4 border-indigo-500/30 bg-indigo-600/5">
+        <div className="flex items-center gap-2.5 text-xs text-indigo-700">
+          <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
           <span className="font-medium">
             Assessment ready. AI-generated questions require educator review before use.
           </span>

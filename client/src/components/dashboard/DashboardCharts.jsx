@@ -32,9 +32,9 @@ export const DashboardCharts = () => {
         <CardHeader>
           <div>
             <CardTitle>Questions Generated & Audited Over Time</CardTitle>
-            <p className="text-xs text-slate-400">Weekly throughput across curriculum modules</p>
+            <p className="text-xs text-slate-500">Weekly throughput across curriculum modules</p>
           </div>
-          <span className="text-[11px] text-emerald-400 font-mono bg-emerald-500/10 px-2 py-0.5 rounded">
+          <span className="text-[11px] text-indigo-600 font-mono bg-indigo-600/10 px-2 py-0.5 rounded">
             +32% MoM
           </span>
         </CardHeader>
@@ -69,7 +69,7 @@ export const DashboardCharts = () => {
         <CardHeader>
           <div>
             <CardTitle>Review Status Distribution</CardTitle>
-            <p className="text-xs text-slate-400">Current triage ratio in active question bank</p>
+            <p className="text-xs text-slate-500">Current triage ratio in active question bank</p>
           </div>
         </CardHeader>
         <div className="h-48 w-full">
@@ -94,12 +94,12 @@ export const DashboardCharts = () => {
             </PieChart>
           </ResponsiveContainer>
         </div>
-        <div className="flex justify-center gap-4 text-xs pt-2 border-t border-slate-800">
+        <div className="flex justify-center gap-4 text-xs pt-2 border-t border-stone-200">
           {approvalData.map((item) => (
             <div key={item.name} className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-              <span className="text-slate-400">{item.name}:</span>
-              <span className="font-semibold text-slate-200">{item.value}</span>
+              <span className="text-slate-500">{item.name}:</span>
+              <span className="font-semibold text-slate-800">{item.value}</span>
             </div>
           ))}
         </div>
@@ -109,7 +109,7 @@ export const DashboardCharts = () => {
         <CardHeader>
           <div>
             <CardTitle>Assessment Distribution by Difficulty Tier</CardTitle>
-            <p className="text-xs text-slate-400">Balanced targeting for formative vs summative evaluation</p>
+            <p className="text-xs text-slate-500">Balanced targeting for formative vs summative evaluation</p>
           </div>
         </CardHeader>
         <div className="h-56 w-full">

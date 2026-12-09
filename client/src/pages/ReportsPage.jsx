@@ -57,11 +57,11 @@ export const ReportsPage = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <FileBarChart2 className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <FileBarChart2 className="w-5 h-5 text-indigo-600" />
             Weekly Educator Productivity Reports
           </h2>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-500">
             Deterministic weekly snapshots of generation, auditing, human review, and export metrics.
           </p>
         </div>
@@ -69,7 +69,7 @@ export const ReportsPage = () => {
           type="button"
           disabled={generating}
           onClick={handleGenerate}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-slate-900 text-xs font-bold"
         >
           <Plus className="w-4 h-4" />
           {generating ? 'Generating...' : 'Generate Weekly Report'}
@@ -83,9 +83,9 @@ export const ReportsPage = () => {
       )}
 
       {loading ? (
-        <div className="p-8 text-center text-sm text-slate-400">Loading weekly reports...</div>
+        <div className="p-8 text-center text-sm text-slate-500">Loading weekly reports...</div>
       ) : reports.length === 0 ? (
-        <div className="p-8 rounded-xl bg-slate-900/60 border border-slate-800 text-center text-sm text-slate-400">
+        <div className="p-8 rounded-xl bg-white border border-stone-200 text-center text-sm text-slate-500">
           No weekly reports generated yet.
         </div>
       ) : (
@@ -94,13 +94,13 @@ export const ReportsPage = () => {
             const counts = rep.metrics_snapshot?.overview?.counts || {};
             const recs = rep.metrics_snapshot?.recommendations || [];
             return (
-              <div key={rep.id} className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-4">
+              <div key={rep.id} className="p-5 rounded-xl bg-white border border-stone-200 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-base font-bold text-white">
+                    <h3 className="text-base font-bold text-slate-900">
                       Period: {String(rep.period_start).slice(0, 10)} to {String(rep.period_end).slice(0, 10)}
                     </h3>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       Generated {new Date(rep.created_at).toLocaleString()}
                     </p>
                   </div>
@@ -108,7 +108,7 @@ export const ReportsPage = () => {
                     <button
                       type="button"
                       onClick={() => handleExport(rep.id, 'csv')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs text-slate-800"
                     >
                       <Download className="w-3.5 h-3.5" />
                       CSV
@@ -116,7 +116,7 @@ export const ReportsPage = () => {
                     <button
                       type="button"
                       onClick={() => handleExport(rep.id, 'json')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs text-slate-800"
                     >
                       <Download className="w-3.5 h-3.5" />
                       JSON
@@ -125,27 +125,27 @@ export const ReportsPage = () => {
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
-                    <div className="text-slate-400">Generated</div>
-                    <div className="text-lg font-bold text-white mt-1">{counts.totalQuestions || 0}</div>
+                  <div className="p-3 rounded-lg bg-stone-50 border border-stone-200">
+                    <div className="text-slate-500">Generated</div>
+                    <div className="text-lg font-bold text-slate-900 mt-1">{counts.totalQuestions || 0}</div>
                   </div>
-                  <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
-                    <div className="text-slate-400">Approved</div>
-                    <div className="text-lg font-bold text-emerald-400 mt-1">{counts.approvedQuestions || 0}</div>
+                  <div className="p-3 rounded-lg bg-stone-50 border border-stone-200">
+                    <div className="text-slate-500">Approved</div>
+                    <div className="text-lg font-bold text-indigo-600 mt-1">{counts.approvedQuestions || 0}</div>
                   </div>
-                  <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
-                    <div className="text-slate-400">Published</div>
+                  <div className="p-3 rounded-lg bg-stone-50 border border-stone-200">
+                    <div className="text-slate-500">Published</div>
                     <div className="text-lg font-bold text-sky-400 mt-1">{counts.publishedAssessments || 0}</div>
                   </div>
-                  <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
-                    <div className="text-slate-400">Exports</div>
-                    <div className="text-lg font-bold text-white mt-1">{counts.completedExports || 0}</div>
+                  <div className="p-3 rounded-lg bg-stone-50 border border-stone-200">
+                    <div className="text-slate-500">Exports</div>
+                    <div className="text-lg font-bold text-slate-900 mt-1">{counts.completedExports || 0}</div>
                   </div>
                 </div>
 
                 {recs.length > 0 && (
-                  <div className="pt-2 border-t border-slate-800/80 text-xs text-slate-300 space-y-1">
-                    <div className="font-semibold text-slate-200">Recommendations:</div>
+                  <div className="pt-2 border-t border-stone-200 text-xs text-slate-700 space-y-1">
+                    <div className="font-semibold text-slate-800">Recommendations:</div>
                     {recs.map((r, i) => (
                       <div key={i}>• {r}</div>
                     ))}

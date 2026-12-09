@@ -12,7 +12,7 @@ export const AppLayout = () => {
   const { toastMessage, showToast } = useAssessments();
 
   return (
-    <div className="min-h-screen bg-[#070a13] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#f8f7f4] text-slate-900 flex flex-col">
       <div className="hidden md:block">
         <Sidebar
           isCollapsed={isSidebarCollapsed}

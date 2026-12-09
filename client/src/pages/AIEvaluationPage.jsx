@@ -82,11 +82,11 @@ export const AIEvaluationPage = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <FlaskConical className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <FlaskConical className="w-5 h-5 text-indigo-600" />
             AI Evaluation & Prompt Performance
           </h2>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-500">
             Run reproducible Generator-only, Generator-Critic, and Critic benchmark evaluations against golden datasets.
           </p>
         </div>
@@ -98,13 +98,13 @@ export const AIEvaluationPage = () => {
         </div>
       )}
 
-      <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+      <div className="p-5 rounded-xl bg-white border border-stone-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Golden Dataset</label>
+          <label className="block text-xs text-slate-500 mb-1">Golden Dataset</label>
           <select
             value={selectedDatasetId}
             onChange={(e) => setSelectedDatasetId(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+            className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-800"
           >
             {datasets.length === 0 && <option value="">No datasets registered</option>}
             {datasets.map((ds) => (
@@ -116,11 +116,11 @@ export const AIEvaluationPage = () => {
         </div>
 
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Evaluation Mode</label>
+          <label className="block text-xs text-slate-500 mb-1">Evaluation Mode</label>
           <select
             value={mode}
             onChange={(e) => setMode(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+            className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-800"
           >
             <option value="paired_comparison">Paired Comparison (Gen vs Gen-Critic)</option>
             <option value="generator_only">Generator Only</option>
@@ -130,14 +130,14 @@ export const AIEvaluationPage = () => {
         </div>
 
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Case Limit (max 40)</label>
+          <label className="block text-xs text-slate-500 mb-1">Case Limit (max 40)</label>
           <input
             type="number"
             min="1"
             max="40"
             value={caseLimit}
             onChange={(e) => setCaseLimit(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+            className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-800"
           />
         </div>
 
@@ -145,7 +145,7 @@ export const AIEvaluationPage = () => {
           type="button"
           disabled={!selectedDatasetId}
           onClick={() => setConfirmOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 text-xs font-bold"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-slate-900 text-xs font-bold"
         >
           <Play className="w-4 h-4" />
           Review Budget & Run
@@ -164,14 +164,14 @@ export const AIEvaluationPage = () => {
             <button
               type="button"
               onClick={() => setConfirmOpen(false)}
-              className="px-3 py-1.5 rounded bg-slate-800 text-slate-200"
+              className="px-3 py-1.5 rounded bg-stone-100 text-slate-800"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleStartRun}
-              className="px-3 py-1.5 rounded bg-emerald-500 text-slate-950 font-bold"
+              className="px-3 py-1.5 rounded bg-indigo-600 text-slate-900 font-bold"
             >
               Confirm & Start
             </button>
@@ -179,16 +179,16 @@ export const AIEvaluationPage = () => {
         </div>
       )}
 
-      <div className="rounded-xl bg-slate-900/70 border border-slate-800 overflow-x-auto">
+      <div className="rounded-xl bg-white border border-stone-200 overflow-x-auto">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-400">Loading evaluation runs...</div>
+          <div className="p-8 text-center text-sm text-slate-500">Loading evaluation runs...</div>
         ) : runs.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-400">
+          <div className="p-8 text-center text-sm text-slate-500">
             No evaluation runs executed yet.
           </div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 text-slate-400 uppercase">
+            <thead className="border-b border-stone-200 text-slate-500 uppercase">
               <tr>
                 <th className="px-4 py-3">Dataset</th>
                 <th className="px-4 py-3">Mode</th>
@@ -198,7 +198,7 @@ export const AIEvaluationPage = () => {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80 text-slate-200">
+            <tbody className="divide-y divide-stone-200 text-slate-800">
               {runs.map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-3 font-medium">{r.dataset_name}</td>
@@ -212,14 +212,14 @@ export const AIEvaluationPage = () => {
                     <button
                       type="button"
                       onClick={() => handleInspectRun(r.id)}
-                      className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700"
+                      className="px-2.5 py-1 rounded bg-stone-100 hover:bg-stone-200"
                     >
                       Inspect
                     </button>
                     <button
                       type="button"
                       onClick={() => handleExportRun(r.id, 'json')}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-stone-100 hover:bg-stone-200"
                     >
                       <Download className="w-3 h-3" />
                       JSON
@@ -233,20 +233,20 @@ export const AIEvaluationPage = () => {
       </div>
 
       {selectedRunDetail && (
-        <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
+        <div className="p-5 rounded-xl bg-white border border-stone-200 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white">
+            <h3 className="text-sm font-bold text-slate-900">
               Run Results ({selectedRunDetail.results.length} records)
             </h3>
             <button
               type="button"
               onClick={() => setSelectedRunDetail(null)}
-              className="text-xs text-slate-400 hover:text-white"
+              className="text-xs text-slate-500 hover:text-slate-900"
             >
               <XCircle className="w-4 h-4" />
             </button>
           </div>
-          <div className="text-xs text-slate-300">
+          <div className="text-xs text-slate-700">
             Schema Validity: {selectedRunDetail.summary.schemaValidityRate ?? 'N/A'}% • Source Ref Validity:{' '}
             {selectedRunDetail.summary.sourceReferenceValidityRate ?? 'N/A'}%
           </div>

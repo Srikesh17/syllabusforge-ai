@@ -84,20 +84,20 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
     >
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
+          <Loader2 className="w-6 h-6 text-indigo-600 animate-spin" />
         </div>
       ) : (
         <div className="space-y-6 text-xs">
           <div className="space-y-2">
-            <h4 className="font-semibold text-slate-200">Immutable Revisions ({revisions.length})</h4>
-            <div className="divide-y divide-slate-800 border border-slate-800 rounded-lg bg-slate-950/60">
+            <h4 className="font-semibold text-slate-800">Immutable Revisions ({revisions.length})</h4>
+            <div className="divide-y divide-stone-200 border border-stone-200 rounded-lg bg-stone-50">
               {revisions.map((rev) => {
                 const isActive = rev.id === activeRevisionId;
                 return (
                   <div key={rev.id} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono font-bold text-slate-100">Revision {rev.revision_number}</span>
+                        <span className="font-mono font-bold text-slate-900">Revision {rev.revision_number}</span>
                         <Badge variant="default" size="xs">{rev.revision_origin.replace('_', ' ')}</Badge>
                         {isActive && <Badge variant="emerald" size="xs">Active Selection</Badge>}
                         {rev.latest_quality_outcome && (
@@ -107,7 +107,7 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
                           </Badge>
                         )}
                       </div>
-                      <p className="text-slate-400 line-clamp-1">{rev.content_snapshot?.questionText}</p>
+                      <p className="text-slate-500 line-clamp-1">{rev.content_snapshot?.questionText}</p>
                       <span className="text-[10px] text-slate-500">
                         Created {new Date(rev.created_at).toLocaleString()}
                       </span>
@@ -130,10 +130,10 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
           </div>
 
           {revisions.length >= 2 && (
-            <div className="space-y-4 pt-4 border-t border-slate-800">
+            <div className="space-y-4 pt-4 border-t border-stone-200">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h4 className="font-semibold text-slate-200 flex items-center gap-1.5">
-                  <GitCompare className="w-4 h-4 text-emerald-400" />
+                <h4 className="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <GitCompare className="w-4 h-4 text-indigo-600" />
                   Compare Revisions
                 </h4>
 
@@ -141,17 +141,17 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
                   <select
                     value={baseId}
                     onChange={(e) => setBaseId(e.target.value)}
-                    className="bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-200"
+                    className="bg-white border border-stone-200 rounded px-2.5 py-1.5 text-xs text-slate-800"
                   >
                     {revisions.map((r) => (
                       <option key={r.id} value={r.id}>Rev {r.revision_number}</option>
                     ))}
                   </select>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
                   <select
                     value={targetId}
                     onChange={(e) => setTargetId(e.target.value)}
-                    className="bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-200"
+                    className="bg-white border border-stone-200 rounded px-2.5 py-1.5 text-xs text-slate-800"
                   >
                     {revisions.map((r) => (
                       <option key={r.id} value={r.id}>Rev {r.revision_number}</option>
@@ -165,10 +165,10 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
 
               {comparison && (
                 <div className="space-y-4">
-                  <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div className="p-3 rounded-lg bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <span className="text-slate-400">Changed Fields: </span>
-                      <span className="font-mono text-slate-200">
+                      <span className="text-slate-500">Changed Fields: </span>
+                      <span className="font-mono text-slate-800">
                         {comparison.comparison.changedFields.length > 0
                           ? comparison.comparison.changedFields.join(', ')
                           : 'None'}
@@ -176,9 +176,9 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
                     </div>
                     {comparison.comparison.scoresCompatible && (
                       <div>
-                        <span className="text-slate-400">Audit Score Change: </span>
+                        <span className="text-slate-500">Audit Score Change: </span>
                         <span className={`font-mono font-bold ${
-                          comparison.comparison.scoreDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                          comparison.comparison.scoreDelta >= 0 ? 'text-indigo-600' : 'text-rose-400'
                         }`}>
                           {comparison.comparison.scoreDelta >= 0 ? '+' : ''}
                           {comparison.comparison.scoreDelta}
@@ -188,9 +188,9 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-lg bg-slate-950/80 border border-slate-800 space-y-2">
+                    <div className="p-4 rounded-lg bg-stone-50 border border-stone-200 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-300">
+                        <span className="font-bold text-slate-700">
                           Revision {comparison.baseRevision.revision_number}
                         </span>
                         {comparison.baseAudit && (
@@ -199,15 +199,15 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
                           </Badge>
                         )}
                       </div>
-                      <p className="text-slate-200">{comparison.baseRevision.content_snapshot?.questionText}</p>
-                      <p className="text-slate-400">
+                      <p className="text-slate-800">{comparison.baseRevision.content_snapshot?.questionText}</p>
+                      <p className="text-slate-500">
                         <strong>Explanation:</strong> {comparison.baseRevision.content_snapshot?.explanation}
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-lg bg-slate-950/80 border border-emerald-500/30 space-y-2">
+                    <div className="p-4 rounded-lg bg-stone-50 border border-indigo-500/30 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-emerald-300">
+                        <span className="font-bold text-indigo-700">
                           Revision {comparison.targetRevision.revision_number}
                         </span>
                         {comparison.targetAudit && (
@@ -216,21 +216,21 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
                           </Badge>
                         )}
                       </div>
-                      <p className="text-slate-200">{comparison.targetRevision.content_snapshot?.questionText}</p>
-                      <p className="text-slate-400">
+                      <p className="text-slate-800">{comparison.targetRevision.content_snapshot?.questionText}</p>
+                      <p className="text-slate-500">
                         <strong>Explanation:</strong> {comparison.targetRevision.content_snapshot?.explanation}
                       </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20">
-                      <p className="font-semibold text-emerald-300 flex items-center gap-1 mb-1">
+                    <div className="p-3 rounded-lg bg-indigo-600/5 border border-indigo-500/20">
+                      <p className="font-semibold text-indigo-700 flex items-center gap-1 mb-1">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         Resolved ({comparison.comparison.resolvedIssues.length})
                       </p>
                       {comparison.comparison.resolvedIssues.map((i, idx) => (
-                        <p key={idx} className="text-[11px] text-slate-300">• {i.category.replace(/_/g, ' ')}</p>
+                        <p key={idx} className="text-[11px] text-slate-700">• {i.category.replace(/_/g, ' ')}</p>
                       ))}
                     </div>
 
@@ -240,7 +240,7 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
                         Remaining ({comparison.comparison.remainingIssues.length})
                       </p>
                       {comparison.comparison.remainingIssues.map((i, idx) => (
-                        <p key={idx} className="text-[11px] text-slate-300">• {i.category.replace(/_/g, ' ')}</p>
+                        <p key={idx} className="text-[11px] text-slate-700">• {i.category.replace(/_/g, ' ')}</p>
                       ))}
                     </div>
 
@@ -250,7 +250,7 @@ export const RevisionComparisonModal = ({ isOpen, onClose, questionId, onRevisio
                         New Issues ({comparison.comparison.newIssues.length})
                       </p>
                       {comparison.comparison.newIssues.map((i, idx) => (
-                        <p key={idx} className="text-[11px] text-slate-300">• {i.category.replace(/_/g, ' ')}</p>
+                        <p key={idx} className="text-[11px] text-slate-700">• {i.category.replace(/_/g, ' ')}</p>
                       ))}
                     </div>
                   </div>

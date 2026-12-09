@@ -15,10 +15,10 @@ export const MCQCard = ({ question, index, showAnswerDefault = false }) => {
 
   return (
     <Card className="p-5 space-y-4">
-      <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex items-start justify-between gap-3 pb-3 border-b border-stone-200">
         <div className="flex items-center gap-2 flex-wrap">
           {index !== undefined && (
-            <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+            <span className="text-xs font-mono font-bold text-indigo-600 bg-indigo-600/10 px-2 py-0.5 rounded border border-indigo-500/20">
               Q{index + 1}
             </span>
           )}
@@ -39,7 +39,7 @@ export const MCQCard = ({ question, index, showAnswerDefault = false }) => {
         </Button>
       </div>
 
-      <p className="text-sm text-slate-100 font-medium leading-relaxed">
+      <p className="text-sm text-slate-900 font-medium leading-relaxed">
         {questionText}
       </p>
 
@@ -51,16 +51,16 @@ export const MCQCard = ({ question, index, showAnswerDefault = false }) => {
               key={opt.id}
               className={`p-2.5 rounded-lg border text-xs flex items-center justify-between transition-colors ${
                 isCorrect
-                  ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200 font-semibold'
-                  : 'bg-slate-900/60 border-slate-800 text-slate-300'
+                  ? 'bg-indigo-600/10 border-indigo-500/40 text-indigo-800 font-semibold'
+                  : 'bg-white border-stone-200 text-slate-700'
               }`}
             >
               <div className="flex items-center gap-2.5">
                 <span
                   className={`w-5 h-5 rounded flex items-center justify-center font-mono text-[11px] shrink-0 ${
                     isCorrect
-                      ? 'bg-emerald-500 text-slate-950 font-bold'
-                      : 'bg-slate-800 text-slate-400'
+                      ? 'bg-indigo-600 text-slate-900 font-bold'
+                      : 'bg-stone-100 text-slate-500'
                   }`}
                 >
                   {opt.id}
@@ -68,7 +68,7 @@ export const MCQCard = ({ question, index, showAnswerDefault = false }) => {
                 <span>{opt.text}</span>
               </div>
               {isCorrect && (
-                <div className="flex items-center gap-1 text-[11px] text-emerald-400 font-semibold shrink-0">
+                <div className="flex items-center gap-1 text-[11px] text-indigo-600 font-semibold shrink-0">
                   <Check className="w-3.5 h-3.5" />
                   <span>Correct</span>
                 </div>
@@ -79,23 +79,23 @@ export const MCQCard = ({ question, index, showAnswerDefault = false }) => {
       </div>
 
       {showAnswer && (
-        <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/80 space-y-2 text-xs">
+        <div className="p-3 rounded-lg bg-stone-50 border border-stone-200 space-y-2 text-xs">
           <div>
-            <span className="font-semibold text-slate-300">Explanation: </span>
-            <span className="text-slate-400 leading-relaxed">{question.explanation}</span>
+            <span className="font-semibold text-slate-700">Explanation: </span>
+            <span className="text-slate-500 leading-relaxed">{question.explanation}</span>
           </div>
         </div>
       )}
 
       {evidence.length > 0 && (
-        <div className="pt-2 border-t border-slate-800/60 space-y-1.5">
+        <div className="pt-2 border-t border-stone-200/60 space-y-1.5">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-400">
             <BookOpen className="w-3.5 h-3.5" />
             <span>Source Evidence</span>
           </div>
           {evidence.map((ev, idx) => (
-            <div key={idx} className="text-[11px] text-slate-400 bg-slate-950/50 p-2 rounded border border-slate-800/60">
-              <span className="font-mono text-emerald-400 mr-1.5">[{ev.sectionId}]</span>
+            <div key={idx} className="text-[11px] text-slate-500 bg-stone-50 p-2 rounded border border-stone-200/60">
+              <span className="font-mono text-indigo-600 mr-1.5">[{ev.sectionId}]</span>
               <span className="italic">"{ev.quote}"</span>
             </div>
           ))}

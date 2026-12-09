@@ -187,7 +187,7 @@ export const ReviewDetailPage = () => {
   };
 
   if (loading || !detail || !formSnapshot) {
-    return <div className="p-8 text-center text-sm text-slate-400">Loading SME Review Workspace...</div>;
+    return <div className="p-8 text-center text-sm text-slate-500">Loading SME Review Workspace...</div>;
   }
 
   const { question, reviewState, activeRevision, revisions, decisions, sourceSnapshot, latestAuditReport, auditIssues, approvalEligibility } = detail;
@@ -199,29 +199,29 @@ export const ReviewDetailPage = () => {
         <div className="flex items-center gap-3">
           <Link
             to="/app/reviews"
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white"
+            className="p-2 rounded-lg bg-white border border-stone-200 text-slate-700 hover:text-slate-900"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-white">SME Review Workspace</h2>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-slate-700 capitalize">
+              <h2 className="text-lg font-bold text-slate-900">SME Review Workspace</h2>
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-stone-100 text-indigo-700 border border-stone-300 capitalize">
                 {(reviewState?.review_status || 'pending_review').replace('_', ' ')}
               </span>
               {activeRevision && (
-                <span className="text-xs font-mono text-slate-400">
+                <span className="text-xs font-mono text-slate-500">
                   Rev #{activeRevision.revision_number} ({activeRevision.revision_origin})
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-400 flex items-center gap-3 mt-0.5">
+            <p className="text-xs text-slate-500 flex items-center gap-3 mt-0.5">
               <span>Document: {sourceSnapshot?.document_title || 'Source'}</span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 Active Review: {Math.round((reviewState?.active_review_seconds || 0) / 60)}m
               </span>
-              {draftStatus && <span className="text-emerald-400">{draftStatus}</span>}
+              {draftStatus && <span className="text-indigo-600">{draftStatus}</span>}
             </p>
           </div>
         </div>
@@ -229,7 +229,7 @@ export const ReviewDetailPage = () => {
         <button
           type="button"
           onClick={handleSaveDraft}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-slate-800"
         >
           <Save className="w-3.5 h-3.5" />
           Save Draft
@@ -241,7 +241,7 @@ export const ReviewDetailPage = () => {
           className={`p-3 rounded-xl border text-xs ${
             feedback.type === 'error'
               ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-              : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              : 'bg-indigo-600/10 border-indigo-500/30 text-indigo-700'
           }`}
         >
           {feedback.message}
@@ -250,24 +250,24 @@ export const ReviewDetailPage = () => {
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div className="xl:col-span-3 space-y-4">
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
-              <BookOpen className="w-4 h-4 text-emerald-400" />
+          <div className="p-4 rounded-xl bg-white border border-stone-200 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+              <BookOpen className="w-4 h-4 text-indigo-600" />
               Source Evidence
             </div>
             {(formSnapshot.sourceEvidence || []).map((ev, idx) => (
-              <div key={idx} className="p-3 rounded-lg bg-slate-950/70 border border-slate-800 text-xs space-y-1">
-                <div className="font-mono text-[11px] text-emerald-400">Section: {ev.sectionId}</div>
-                <p className="text-slate-300 italic">"{ev.quote}"</p>
+              <div key={idx} className="p-3 rounded-lg bg-stone-50 border border-stone-200 text-xs space-y-1">
+                <div className="font-mono text-[11px] text-indigo-600">Section: {ev.sectionId}</div>
+                <p className="text-slate-700 italic">"{ev.quote}"</p>
               </div>
             ))}
             {sections.length > 0 && (
-              <div className="pt-2 border-t border-slate-800 space-y-2 max-h-80 overflow-y-auto">
-                <div className="text-[11px] font-semibold uppercase text-slate-400">Source Material</div>
+              <div className="pt-2 border-t border-stone-200 space-y-2 max-h-80 overflow-y-auto">
+                <div className="text-[11px] font-semibold uppercase text-slate-500">Source Material</div>
                 {sections.map((sec, i) => (
-                  <div key={i} className="p-2.5 rounded bg-slate-950/50 border border-slate-800/70 text-xs">
-                    <div className="font-semibold text-slate-200">{sec.heading || sec.sectionId}</div>
-                    <p className="text-slate-400 mt-1 whitespace-pre-wrap">{sec.content}</p>
+                  <div key={i} className="p-2.5 rounded bg-stone-50 border border-stone-200 text-xs">
+                    <div className="font-semibold text-slate-800">{sec.heading || sec.sectionId}</div>
+                    <p className="text-slate-500 mt-1 whitespace-pre-wrap">{sec.content}</p>
                   </div>
                 ))}
               </div>
@@ -276,31 +276,31 @@ export const ReviewDetailPage = () => {
         </div>
 
         <form onSubmit={handleCommitRevision} className="xl:col-span-5 space-y-4">
-          <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-4">
+          <div className="p-5 rounded-xl bg-white border border-stone-200 space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
-                <FileEdit className="w-4 h-4 text-emerald-400" />
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+                <FileEdit className="w-4 h-4 text-indigo-600" />
                 Question Editor ({question.question_type.toUpperCase()})
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1">Question Prompt</label>
+              <label className="block text-xs font-medium text-slate-500 mb-1">Question Prompt</label>
               <textarea
                 rows={3}
                 value={formSnapshot.questionText}
                 onChange={(e) => setFormSnapshot({ ...formSnapshot, questionText: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-100"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm text-slate-900"
               />
             </div>
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Difficulty</label>
+                <label className="block text-xs font-medium text-slate-500 mb-1">Difficulty</label>
                 <select
                   value={formSnapshot.difficulty}
                   onChange={(e) => setFormSnapshot({ ...formSnapshot, difficulty: e.target.value })}
-                  className="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+                  className="w-full px-2.5 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-800"
                 >
                   <option value="easy">Easy</option>
                   <option value="medium">Medium</option>
@@ -308,11 +308,11 @@ export const ReviewDetailPage = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Bloom Level</label>
+                <label className="block text-xs font-medium text-slate-500 mb-1">Bloom Level</label>
                 <select
                   value={formSnapshot.bloomLevel}
                   onChange={(e) => setFormSnapshot({ ...formSnapshot, bloomLevel: e.target.value })}
-                  className="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+                  className="w-full px-2.5 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-800"
                 >
                   {['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'].map((b) => (
                     <option key={b} value={b}>{b}</option>
@@ -320,19 +320,19 @@ export const ReviewDetailPage = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Topic</label>
+                <label className="block text-xs font-medium text-slate-500 mb-1">Topic</label>
                 <input
                   type="text"
                   value={formSnapshot.topic}
                   onChange={(e) => setFormSnapshot({ ...formSnapshot, topic: e.target.value })}
-                  className="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+                  className="w-full px-2.5 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-800"
                 />
               </div>
             </div>
 
             {formSnapshot.questionType === 'mcq' ? (
               <div className="space-y-2.5">
-                <label className="block text-xs font-medium text-slate-400">Options & Correct Answer</label>
+                <label className="block text-xs font-medium text-slate-500">Options & Correct Answer</label>
                 {(formSnapshot.questionData?.options || []).map((opt, idx) => (
                   <div key={opt.id} className="flex items-center gap-2">
                     <input
@@ -346,7 +346,7 @@ export const ReviewDetailPage = () => {
                         })
                       }
                     />
-                    <span className="text-xs font-bold text-slate-300 w-5">{opt.id}.</span>
+                    <span className="text-xs font-bold text-slate-700 w-5">{opt.id}.</span>
                     <input
                       type="text"
                       value={opt.text}
@@ -358,7 +358,7 @@ export const ReviewDetailPage = () => {
                           questionData: { ...formSnapshot.questionData, options: nextOpts }
                         });
                       }}
-                      className="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+                      className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
                     />
                   </div>
                 ))}
@@ -366,7 +366,7 @@ export const ReviewDetailPage = () => {
             ) : (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1">Buggy Code</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">Buggy Code</label>
                   <textarea
                     rows={4}
                     value={formSnapshot.questionData?.buggyCode || ''}
@@ -376,11 +376,11 @@ export const ReviewDetailPage = () => {
                         questionData: { ...formSnapshot.questionData, buggyCode: e.target.value }
                       })
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-slate-100"
+                    className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs font-mono text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1">Expected Behavior</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">Expected Behavior</label>
                   <input
                     type="text"
                     value={formSnapshot.questionData?.expectedBehavior || ''}
@@ -390,11 +390,11 @@ export const ReviewDetailPage = () => {
                         questionData: { ...formSnapshot.questionData, expectedBehavior: e.target.value }
                       })
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+                    className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1">Bug Description</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">Bug Description</label>
                   <textarea
                     rows={2}
                     value={formSnapshot.questionData?.bugDescription || ''}
@@ -404,11 +404,11 @@ export const ReviewDetailPage = () => {
                         questionData: { ...formSnapshot.questionData, bugDescription: e.target.value }
                       })
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+                    className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1">Corrected Code</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">Corrected Code</label>
                   <textarea
                     rows={4}
                     value={formSnapshot.questionData?.correctedCode || ''}
@@ -418,24 +418,24 @@ export const ReviewDetailPage = () => {
                         questionData: { ...formSnapshot.questionData, correctedCode: e.target.value }
                       })
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-slate-100"
+                    className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs font-mono text-slate-900"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1">Explanation</label>
+              <label className="block text-xs font-medium text-slate-500 mb-1">Explanation</label>
               <textarea
                 rows={3}
                 value={formSnapshot.explanation}
                 onChange={(e) => setFormSnapshot({ ...formSnapshot, explanation: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
               />
             </div>
 
-            <div className="pt-2 border-t border-slate-800 space-y-2.5">
-              <label className="block text-xs font-medium text-slate-300">
+            <div className="pt-2 border-t border-stone-200 space-y-2.5">
+              <label className="block text-xs font-medium text-slate-700">
                 Edit Reason (creates immutable human revision)
               </label>
               <div className="flex gap-2">
@@ -444,12 +444,12 @@ export const ReviewDetailPage = () => {
                   placeholder="Describe your manual edit..."
                   value={editReason}
                   onChange={(e) => setEditReason(e.target.value)}
-                  className="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+                  className="flex-1 px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
                 />
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold shrink-0"
+                  className="px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-slate-900 text-xs font-bold shrink-0"
                 >
                   Commit Edit
                 </button>
@@ -457,8 +457,8 @@ export const ReviewDetailPage = () => {
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="p-4 rounded-xl bg-white border border-stone-200 space-y-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Revision History ({revisions.length})
             </div>
             <div className="space-y-1.5 max-h-48 overflow-y-auto">
@@ -467,17 +467,17 @@ export const ReviewDetailPage = () => {
                   key={rev.id}
                   className={`p-2.5 rounded-lg border text-xs flex items-center justify-between ${
                     rev.id === activeRevision?.id
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-                      : 'bg-slate-950/60 border-slate-800 text-slate-300'
+                      ? 'bg-indigo-600/10 border-indigo-500/30 text-indigo-800'
+                      : 'bg-stone-50 border-stone-200 text-slate-700'
                   }`}
                 >
                   <div>
                     <span className="font-mono font-bold">Rev #{rev.revision_number}</span>{' '}
-                    <span className="text-slate-400">({rev.revision_origin})</span>
-                    {rev.edit_reason && <div className="text-[11px] text-slate-400 mt-0.5">{rev.edit_reason}</div>}
+                    <span className="text-slate-500">({rev.revision_origin})</span>
+                    {rev.edit_reason && <div className="text-[11px] text-slate-500 mt-0.5">{rev.edit_reason}</div>}
                   </div>
                   {rev.id === activeRevision?.id && (
-                    <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                    <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-600/20 text-indigo-700">
                       Active
                     </span>
                   )}
@@ -488,29 +488,29 @@ export const ReviewDetailPage = () => {
         </form>
 
         <div className="xl:col-span-4 space-y-4">
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
+          <div className="p-4 rounded-xl bg-white border border-stone-200 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+                <ShieldCheck className="w-4 h-4 text-indigo-600" />
                 AI Quality Audit
               </div>
               {latestAuditReport && (
-                <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-emerald-300">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-stone-100 text-indigo-700">
                   {latestAuditReport.overall_score}/100 ({latestAuditReport.quality_outcome})
                 </span>
               )}
             </div>
 
             {!latestAuditReport ? (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 No completed audit report for this active revision yet.
               </p>
             ) : auditIssues.length === 0 ? (
-              <p className="text-xs text-emerald-300">No audit issues flagged for this revision.</p>
+              <p className="text-xs text-indigo-700">No audit issues flagged for this revision.</p>
             ) : (
               <div className="space-y-2.5 max-h-72 overflow-y-auto">
                 {auditIssues.map((issue) => (
-                  <div key={issue.id} className="p-3 rounded-lg bg-slate-950/70 border border-slate-800 space-y-2 text-xs">
+                  <div key={issue.id} className="p-3 rounded-lg bg-stone-50 border border-stone-200 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
                       <span
                         className={`uppercase font-bold text-[10px] px-2 py-0.5 rounded ${
@@ -518,38 +518,38 @@ export const ReviewDetailPage = () => {
                             ? 'bg-rose-500/20 text-rose-300'
                             : issue.severity === 'major'
                               ? 'bg-amber-500/20 text-amber-300'
-                              : 'bg-slate-800 text-slate-300'
+                              : 'bg-stone-100 text-slate-700'
                         }`}
                       >
                         {issue.severity} - {issue.category}
                       </span>
-                      <span className="text-[11px] text-slate-400 capitalize">
+                      <span className="text-[11px] text-slate-500 capitalize">
                         {issue.disposition.replace(/_/g, ' ')}
                       </span>
                     </div>
-                    <p className="text-slate-200">{issue.description}</p>
+                    <p className="text-slate-800">{issue.description}</p>
                     {issue.suggested_fix && (
-                      <p className="text-[11px] text-slate-400">Fix: {issue.suggested_fix}</p>
+                      <p className="text-[11px] text-slate-500">Fix: {issue.suggested_fix}</p>
                     )}
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       <button
                         type="button"
                         onClick={() => handleIssueDisposition(issue.id, 'fixed_by_human')}
-                        className="px-2 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-[11px]"
+                        className="px-2 py-1 rounded bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-700 text-[11px]"
                       >
                         Mark Fixed
                       </button>
                       <button
                         type="button"
                         onClick={() => handleIssueDisposition(issue.id, 'dismissed_with_reason')}
-                        className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]"
+                        className="px-2 py-1 rounded bg-stone-100 hover:bg-stone-200 text-slate-700 text-[11px]"
                       >
                         Dismiss
                       </button>
                       <button
                         type="button"
                         onClick={() => handleIssueDisposition(issue.id, 'acknowledged')}
-                        className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]"
+                        className="px-2 py-1 rounded bg-stone-100 hover:bg-stone-200 text-slate-700 text-[11px]"
                       >
                         Acknowledge
                       </button>
@@ -560,8 +560,8 @@ export const ReviewDetailPage = () => {
             )}
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
+          <div className="p-4 rounded-xl bg-white border border-stone-200 space-y-3">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
               Educator Decision
             </div>
 
@@ -579,14 +579,14 @@ export const ReviewDetailPage = () => {
               placeholder="Reviewer notes (optional)..."
               value={decisionNotes}
               onChange={(e) => setDecisionNotes(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+              className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
             />
             <input
               type="text"
               placeholder="Reason (required for Reject / Request Changes)..."
               value={decisionReason}
               onChange={(e) => setDecisionReason(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+              className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
             />
 
             <div className="grid grid-cols-2 gap-2">
@@ -594,7 +594,7 @@ export const ReviewDetailPage = () => {
                 type="button"
                 disabled={saving || !approvalEligibility.eligible}
                 onClick={() => handleDecision('approve')}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 text-xs font-bold"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-slate-900 text-xs font-bold"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 Approve
@@ -621,7 +621,7 @@ export const ReviewDetailPage = () => {
                 type="button"
                 disabled={saving}
                 onClick={() => handleDecision('reopen')}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-800 text-xs font-semibold"
               >
                 <RotateCcw className="w-4 h-4" />
                 Reopen
@@ -629,23 +629,23 @@ export const ReviewDetailPage = () => {
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="p-4 rounded-xl bg-white border border-stone-200 space-y-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Decision Log ({decisions.length})
             </div>
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {decisions.map((dec) => (
-                <div key={dec.id} className="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 text-xs">
+                <div key={dec.id} className="p-2.5 rounded-lg bg-stone-50 border border-stone-200 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-200 capitalize">
+                    <span className="font-semibold text-slate-800 capitalize">
                       {dec.decision_action.replace(/_/g, ' ')}
                     </span>
                     <span className="text-[11px] text-slate-500">
                       {new Date(dec.created_at).toLocaleString()}
                     </span>
                   </div>
-                  {dec.reason && <div className="text-slate-300 mt-1">{dec.reason}</div>}
-                  {dec.notes && <div className="text-slate-400 mt-0.5">{dec.notes}</div>}
+                  {dec.reason && <div className="text-slate-700 mt-1">{dec.reason}</div>}
+                  {dec.notes && <div className="text-slate-500 mt-0.5">{dec.notes}</div>}
                 </div>
               ))}
             </div>

@@ -198,19 +198,19 @@ export const AuditorPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-200">
         <div>
-          <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             AI Quality Auditor
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Independent Critic evaluation, source-grounding diagnostics, and feedback-driven regeneration.
           </p>
         </div>
       </div>
 
-      <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 flex items-start gap-3">
-        <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+      <div className="p-3.5 rounded-xl bg-white border border-stone-200 text-xs text-slate-700 flex items-start gap-3">
+        <Info className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
         <span>
           AI quality assessments are advisory. Educator review is recommended before use.
         </span>
@@ -218,27 +218,27 @@ export const AuditorPage = () => {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card className="p-4">
-          <p className="text-[11px] text-slate-400">Questions Audited</p>
-          <p className="text-xl font-black text-slate-100 font-mono mt-1">{stats.audited_questions || 0}</p>
+          <p className="text-[11px] text-slate-500">Questions Audited</p>
+          <p className="text-xl font-black text-slate-900 font-mono mt-1">{stats.audited_questions || 0}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] text-slate-400">Awaiting Audit</p>
-          <p className="text-xl font-black text-slate-300 font-mono mt-1">{stats.awaiting_audit || 0}</p>
+          <p className="text-[11px] text-slate-500">Awaiting Audit</p>
+          <p className="text-xl font-black text-slate-700 font-mono mt-1">{stats.awaiting_audit || 0}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] text-slate-400">Passed Checks</p>
-          <p className="text-xl font-black text-emerald-400 font-mono mt-1">{stats.passed_count || 0}</p>
+          <p className="text-[11px] text-slate-500">Passed Checks</p>
+          <p className="text-xl font-black text-indigo-600 font-mono mt-1">{stats.passed_count || 0}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] text-slate-400">Needs Revision</p>
+          <p className="text-[11px] text-slate-500">Needs Revision</p>
           <p className="text-xl font-black text-amber-400 font-mono mt-1">{stats.needs_revision_count || 0}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] text-slate-400">Critical Issues</p>
+          <p className="text-[11px] text-slate-500">Critical Issues</p>
           <p className="text-xl font-black text-rose-400 font-mono mt-1">{stats.critical_issues_count || 0}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] text-slate-400">Avg Audit Score</p>
+          <p className="text-[11px] text-slate-500">Avg Audit Score</p>
           <p className="text-xl font-black text-teal-400 font-mono mt-1">
             {stats.average_score !== null && stats.average_score !== undefined ? stats.average_score : 'N/A'}
           </p>
@@ -302,7 +302,7 @@ export const AuditorPage = () => {
         <div className="lg:col-span-6 space-y-3">
           {loading ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 className="w-7 h-7 text-emerald-400 animate-spin" />
+              <Loader2 className="w-7 h-7 text-indigo-600 animate-spin" />
             </div>
           ) : items.length === 0 ? (
             <EmptyState
@@ -319,7 +319,7 @@ export const AuditorPage = () => {
                   <Card
                     key={item.question_id}
                     className={`p-4 space-y-3 transition-colors ${
-                      isSelected ? 'border-emerald-500/40 bg-emerald-500/5' : ''
+                      isSelected ? 'border-indigo-500/40 bg-indigo-600/5' : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -330,7 +330,7 @@ export const AuditorPage = () => {
                         </Badge>
                         <Badge variant="default" size="xs">Rev {item.revision_number || 1}</Badge>
                         {item.overall_score !== null && item.overall_score !== undefined && (
-                          <span className="font-mono text-xs font-bold text-slate-200">
+                          <span className="font-mono text-xs font-bold text-slate-800">
                             {item.overall_score}/100
                           </span>
                         )}
@@ -350,19 +350,19 @@ export const AuditorPage = () => {
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-200 line-clamp-2 font-medium">
+                    <p className="text-xs text-slate-800 line-clamp-2 font-medium">
                       {item.question_text}
                     </p>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-800/80">
-                      <span className="text-[11px] text-slate-400 truncate max-w-[180px]">
+                    <div className="flex items-center justify-between pt-2 border-t border-stone-200">
+                      <span className="text-[11px] text-slate-500 truncate max-w-[180px]">
                         {item.assessment_title}
                       </span>
 
                       <div className="flex items-center gap-2">
                         <Link
                           to={`/app/reviews/${item.question_id}`}
-                          className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 px-2 py-1 rounded hover:bg-slate-800"
+                          className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 px-2 py-1 rounded hover:bg-stone-100"
                         >
                           Open Review
                         </Link>
@@ -411,7 +411,7 @@ export const AuditorPage = () => {
               })}
 
               {pagination.totalPages > 1 && (
-                <div className="flex items-center justify-between pt-2 text-xs text-slate-400">
+                <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
                   <span>Page {pagination.page} of {pagination.totalPages}</span>
                   <div className="flex gap-2">
                     <Button
@@ -440,16 +440,16 @@ export const AuditorPage = () => {
         <div className="lg:col-span-6 space-y-4">
           {reportLoading ? (
             <Card className="p-12 flex items-center justify-center">
-              <Loader2 className="w-7 h-7 text-emerald-400 animate-spin" />
+              <Loader2 className="w-7 h-7 text-indigo-600 animate-spin" />
             </Card>
           ) : !selectedReportData ? (
-            <Card className="p-12 text-center text-xs text-slate-400">
+            <Card className="p-12 text-center text-xs text-slate-500">
               Select an audited question from the list to inspect its rubric scores, Critic findings, and regeneration options.
             </Card>
           ) : (
             <div className="space-y-4">
               <Card className="p-5 space-y-4">
-                <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
+                <div className="flex items-start justify-between gap-3 pb-3 border-b border-stone-200">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge
@@ -458,17 +458,17 @@ export const AuditorPage = () => {
                       >
                         {getOutcomeBadge(selectedReportData.report.quality_outcome).label}
                       </Badge>
-                      <span className="text-xs font-mono text-slate-400">
+                      <span className="text-xs font-mono text-slate-500">
                         Rev {selectedReportData.report.revision_number}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 mt-1.5">
+                    <p className="text-xs text-slate-500 mt-1.5">
                       {selectedReportData.report.summary}
                     </p>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="text-2xl font-black font-mono text-slate-100">
+                    <span className="text-2xl font-black font-mono text-slate-900">
                       {selectedReportData.report.overall_score !== null
                         ? `${selectedReportData.report.overall_score}/100`
                         : 'Inconclusive'}
@@ -483,18 +483,18 @@ export const AuditorPage = () => {
                     return (
                       <div key={dim.key} className="space-y-1">
                         <div className="flex justify-between text-xs">
-                          <span className="text-slate-300">
+                          <span className="text-slate-700">
                             {dim.label} <span className="text-slate-500">({dim.weight}%)</span>
                           </span>
-                          <span className="font-mono font-semibold text-slate-200">
+                          <span className="font-mono font-semibold text-slate-800">
                             {isKnown ? `${score}%` : 'Not assessed'}
                           </span>
                         </div>
-                        <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                        <div className="w-full bg-stone-100 h-1.5 rounded-full overflow-hidden">
                           {isKnown && (
                             <div
                               className={`h-full rounded-full ${
-                                score >= 85 ? 'bg-emerald-500' : score >= 60 ? 'bg-amber-500' : 'bg-rose-500'
+                                score >= 85 ? 'bg-indigo-600' : score >= 60 ? 'bg-amber-500' : 'bg-rose-500'
                               }`}
                               style={{ width: `${score}%` }}
                             />
@@ -516,7 +516,7 @@ export const AuditorPage = () => {
                   </div>
                 )}
 
-                <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div className="pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[10px] font-mono text-slate-500">
                     {selectedReportData.report.rubric_version} • {selectedReportData.report.critic_model}
                   </span>
@@ -555,8 +555,8 @@ export const AuditorPage = () => {
                 </CardHeader>
 
                 {selectedReportData.issues.length === 0 ? (
-                  <div className="text-center py-4 text-xs text-slate-400">
-                    <CheckCircle2 className="w-6 h-6 text-emerald-400 mx-auto mb-1.5" />
+                  <div className="text-center py-4 text-xs text-slate-500">
+                    <CheckCircle2 className="w-6 h-6 text-indigo-600 mx-auto mb-1.5" />
                     No issues reported by the Critic.
                   </div>
                 ) : (
@@ -564,22 +564,22 @@ export const AuditorPage = () => {
                     {selectedReportData.issues.map((issue) => (
                       <div
                         key={issue.id}
-                        className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 space-y-2 text-xs"
+                        className="p-3.5 rounded-lg bg-white border border-stone-200 space-y-2 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-200">
+                          <span className="font-semibold text-slate-800">
                             {issue.category.replace(/_/g, ' ')}
                             {issue.affected_field && (
-                              <span className="text-slate-400 font-mono ml-1.5">({issue.affected_field})</span>
+                              <span className="text-slate-500 font-mono ml-1.5">({issue.affected_field})</span>
                             )}
                           </span>
                           <Badge variant={getSeverityBadge(issue.severity)} size="xs">
                             {issue.severity}
                           </Badge>
                         </div>
-                        <p className="text-slate-300">{issue.description}</p>
+                        <p className="text-slate-700">{issue.description}</p>
                         {issue.suggested_fix && (
-                          <div className="p-2 rounded bg-slate-900 border border-slate-800 text-amber-300 text-[11px]">
+                          <div className="p-2 rounded bg-white border border-stone-200 text-amber-300 text-[11px]">
                             <strong>Suggested Fix: </strong>{issue.suggested_fix}
                           </div>
                         )}

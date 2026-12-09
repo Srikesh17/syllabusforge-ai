@@ -10,19 +10,19 @@ export const Badge = ({
   const baseStyles = 'inline-flex items-center font-medium rounded-full select-none';
 
   const variants = {
-    default: 'bg-slate-800 text-slate-300 border border-slate-700/60',
-    emerald: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30',
-    teal: 'bg-teal-500/10 text-teal-300 border border-teal-500/30',
-    amber: 'bg-amber-500/10 text-amber-400 border border-amber-500/30',
-    rose: 'bg-rose-500/10 text-rose-400 border border-rose-500/30',
-    sky: 'bg-sky-500/10 text-sky-400 border border-sky-500/30',
-    purple: 'bg-purple-500/10 text-purple-300 border border-purple-500/30',
-    indigo: 'bg-indigo-500/10 text-indigo-300 border border-indigo-500/30'
+    default: 'bg-stone-100 text-slate-700 border border-stone-200',
+    emerald: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+    teal: 'bg-teal-50 text-teal-700 border border-teal-200',
+    amber: 'bg-amber-50 text-amber-800 border border-amber-200',
+    rose: 'bg-rose-50 text-rose-700 border border-rose-200',
+    sky: 'bg-sky-50 text-sky-700 border border-sky-200',
+    purple: 'bg-purple-50 text-purple-700 border border-purple-200',
+    indigo: 'bg-indigo-50 text-indigo-700 border border-indigo-200'
   };
 
   let resolvedVariant = variant;
   const lower = String(children || '').toLowerCase();
-  
+
   if (variant === 'auto') {
     if (lower.includes('approved') || lower.includes('passed') || lower.includes('easy') || lower.includes('ready')) {
       resolvedVariant = 'emerald';

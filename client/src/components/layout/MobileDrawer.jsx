@@ -17,7 +17,7 @@ import {
   User,
   LogOut,
   X,
-  GraduationCap
+  BookOpenCheck
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -64,29 +64,29 @@ export const MobileDrawer = ({ isOpen, onClose }) => {
   return (
     <div className="fixed inset-0 z-50 md:hidden">
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      <div className="fixed inset-y-0 left-0 w-72 bg-slate-950 border-r border-slate-800 p-5 flex flex-col justify-between z-10">
+      <div className="fixed inset-y-0 left-0 w-72 bg-white border-r border-stone-200 p-5 flex flex-col justify-between z-10 overflow-y-auto">
         <div>
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div className="flex items-center justify-between pb-4 border-b border-stone-200">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-slate-950 font-bold">
-                <GraduationCap className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold">
+                <BookOpenCheck className="w-4 h-4" />
               </div>
-              <span className="font-bold text-slate-100">SyllabusForge AI</span>
+              <span className="font-bold text-slate-900">SyllabusForge AI</span>
             </div>
             <button
               onClick={onClose}
               aria-label="Close menu"
-              className="p-1 rounded text-slate-400 hover:text-white"
+              className="p-1 rounded text-slate-500 hover:text-slate-900"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <nav className="mt-6 space-y-1">
+          <nav className="mt-5 space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -95,14 +95,14 @@ export const MobileDrawer = ({ isOpen, onClose }) => {
                   to={item.path}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                    `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                       isActive
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                        : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900'
+                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-stone-100'
                     }`
                   }
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-4 h-4" />
                   <span>{item.name}</span>
                 </NavLink>
               );
@@ -110,17 +110,18 @@ export const MobileDrawer = ({ isOpen, onClose }) => {
           </nav>
         </div>
 
-        <div className="pt-4 border-t border-slate-800">
-          <div className="p-3 bg-slate-900 rounded-lg mb-3">
-            <p className="text-xs font-semibold text-slate-200">{user?.fullName || 'Educator'}</p>
-            <p className="text-[11px] text-slate-400">{user?.email || ''}</p>
+        <div className="pt-4 border-t border-stone-200 mt-4">
+          <div className="p-3 bg-stone-50 rounded-lg mb-3 border border-stone-200">
+            <div className="text-xs font-semibold text-slate-900">{user?.fullName || 'Educator'}</div>
+            <div className="text-[11px] text-slate-500 truncate">{user?.email || ''}</div>
           </div>
           <button
+            type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-rose-400 hover:bg-rose-500/10 transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50"
           >
             <LogOut className="w-4 h-4" />
-            <span>Log Out</span>
+            <span>Sign Out</span>
           </button>
         </div>
       </div>

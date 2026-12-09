@@ -104,15 +104,15 @@ export const QuestionBankPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-200">
         <div>
-          <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             Question Bank
             <Badge variant="emerald" size="xs">
               {pagination.total} Questions
             </Badge>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Browse generated questions with source evidence and answer keys. AI-generated questions require review before use.
           </p>
         </div>
@@ -175,13 +175,13 @@ export const QuestionBankPage = () => {
         </div>
 
         {(search || questionType !== 'all' || difficulty !== 'all' || bloomLevel !== 'all' || topic || batchId) && (
-          <div className="flex items-center justify-between pt-3 mt-3 border-t border-slate-800 text-xs">
-            <span className="text-slate-400">
+          <div className="flex items-center justify-between pt-3 mt-3 border-t border-stone-200 text-xs">
+            <span className="text-slate-500">
               Showing {questions.length} of {pagination.total} questions
             </span>
             <button
               onClick={clearAllFilters}
-              className="text-emerald-400 hover:text-emerald-300 font-medium text-xs"
+              className="text-indigo-600 hover:text-indigo-700 font-medium text-xs"
             >
               Clear filters
             </button>
@@ -191,7 +191,7 @@ export const QuestionBankPage = () => {
 
       {loading ? (
         <div className="flex items-center justify-center py-24">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+          <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
         </div>
       ) : questions.length === 0 ? (
         <EmptyState
@@ -237,7 +237,7 @@ export const QuestionBankPage = () => {
                   {q.assessment_title && (
                     <NavLink
                       to={`/app/generations/${q.batch_id}`}
-                      className="text-[11px] text-slate-400 hover:text-emerald-400 transition-colors"
+                      className="text-[11px] text-slate-500 hover:text-indigo-600 transition-colors"
                     >
                       {q.assessment_title}
                     </NavLink>
@@ -278,12 +278,12 @@ export const QuestionBankPage = () => {
                 </div>
               </div>
 
-              <p className="text-sm text-slate-100 font-medium leading-relaxed">
+              <p className="text-sm text-slate-900 font-medium leading-relaxed">
                 {q.question_text}
               </p>
 
               {q.source_evidence && q.source_evidence.length > 0 && (
-                <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5 text-teal-400 shrink-0" />
                   <span className="truncate italic">
                     [{q.source_evidence[0].sectionId}] "{q.source_evidence[0].quote}"
@@ -296,7 +296,7 @@ export const QuestionBankPage = () => {
       )}
 
       {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-slate-800 text-xs text-slate-400">
+        <div className="flex items-center justify-between pt-4 border-t border-stone-200 text-xs text-slate-500">
           <span>
             Page {pagination.page} of {pagination.totalPages} ({pagination.total} questions)
           </span>

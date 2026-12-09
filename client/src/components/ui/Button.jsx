@@ -11,14 +11,14 @@ export const Button = ({
   className = '',
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#070a13] disabled:opacity-50 disabled:cursor-not-allowed select-none';
+  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#f8f7f4] disabled:opacity-50 disabled:cursor-not-allowed select-none';
   const variants = {
-    primary: 'bg-emerald-600 hover:bg-emerald-500 text-white focus:ring-emerald-500 shadow-sm shadow-emerald-950',
-    secondary: 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 focus:ring-slate-500',
-    outline: 'bg-transparent hover:bg-slate-800/60 text-slate-300 hover:text-white border border-slate-700 focus:ring-slate-500',
-    accent: 'bg-teal-600 hover:bg-teal-500 text-white focus:ring-teal-500 shadow-sm shadow-teal-950',
-    danger: 'bg-rose-600 hover:bg-rose-500 text-white focus:ring-rose-500 shadow-sm shadow-rose-950',
-    ghost: 'bg-transparent hover:bg-slate-800 text-slate-300 hover:text-white focus:ring-slate-600',
+    primary: 'bg-indigo-600 hover:bg-indigo-700 text-white focus:ring-indigo-500 shadow-sm',
+    secondary: 'bg-stone-100 hover:bg-stone-200 text-slate-800 border border-stone-300 focus:ring-slate-400',
+    outline: 'bg-white hover:bg-stone-50 text-slate-700 hover:text-slate-900 border border-stone-300 focus:ring-indigo-500',
+    accent: 'bg-amber-600 hover:bg-amber-700 text-white focus:ring-amber-500 shadow-sm',
+    danger: 'bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-500 shadow-sm',
+    ghost: 'bg-transparent hover:bg-stone-100 text-slate-600 hover:text-slate-900 focus:ring-slate-400',
   };
   const sizes = {
     sm: 'text-xs px-2.5 py-1.5 gap-1.5',

@@ -11,13 +11,13 @@ export const WorkflowPipeline = () => {
   ];
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-5 mb-6">
+    <div className="bg-white border border-stone-200 rounded-xl p-5 mb-6">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-sm font-semibold text-slate-100">Assessment Workflow Pipeline</h3>
-          <p className="text-xs text-slate-400">Current progression of technical question batches across evaluation stages</p>
+          <h3 className="text-sm font-semibold text-slate-900">Assessment Workflow Pipeline</h3>
+          <p className="text-xs text-slate-500">Current progression of technical question batches across evaluation stages</p>
         </div>
-        <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+        <span className="text-[11px] font-mono text-indigo-600 bg-indigo-600/10 px-2 py-0.5 rounded border border-indigo-500/20">
           Batch #ASMT-05 Active
         </span>
       </div>
@@ -33,19 +33,19 @@ export const WorkflowPipeline = () => {
               key={stage.name}
               className={`p-3 rounded-lg border flex flex-col justify-between relative ${
                 isActive
-                  ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 ring-1 ring-emerald-500/30'
+                  ? 'bg-indigo-600/10 border-indigo-500/40 text-indigo-700 ring-1 ring-emerald-500/30'
                   : isComplete
-                  ? 'bg-slate-900/90 border-slate-800 text-slate-200'
-                  : 'bg-slate-950/40 border-slate-800/60 text-slate-400'
+                  ? 'bg-white border-stone-200 text-slate-800'
+                  : 'bg-stone-50 border-stone-200/60 text-slate-500'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-mono text-slate-400">0{idx + 1}</span>
-                <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-400 animate-pulse' : isComplete ? 'text-teal-400' : 'text-slate-400'}`} />
+                <span className="text-[10px] font-mono text-slate-500">0{idx + 1}</span>
+                <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600 animate-pulse' : isComplete ? 'text-teal-400' : 'text-slate-500'}`} />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-100">{stage.name}</p>
-                <p className="text-[10px] text-slate-400 mt-0.5">{stage.count}</p>
+                <p className="text-xs font-bold text-slate-900">{stage.name}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">{stage.count}</p>
               </div>
             </div>
           );

@@ -132,7 +132,7 @@ export const AssessmentBuilderPage = () => {
   };
 
   if (loading || !detail) {
-    return <div className="p-8 text-center text-sm text-slate-400">Loading Assessment Builder...</div>;
+    return <div className="p-8 text-center text-sm text-slate-500">Loading Assessment Builder...</div>;
   }
 
   const totalMarks = items.reduce((sum, i) => sum + Number(i.marks || 0), 0);
@@ -145,13 +145,13 @@ export const AssessmentBuilderPage = () => {
         <div className="flex items-center gap-3">
           <Link
             to="/app/assessments"
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white"
+            className="p-2 rounded-lg bg-white border border-stone-200 text-slate-700 hover:text-slate-900"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <h2 className="text-lg font-bold text-white">{detail.assessment.title}</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-lg font-bold text-slate-900">{detail.assessment.title}</h2>
+            <p className="text-xs text-slate-500">
               {items.length} question(s) • {totalMarks} total marks
             </p>
           </div>
@@ -161,7 +161,7 @@ export const AssessmentBuilderPage = () => {
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-100"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-slate-900"
           >
             <Save className="w-4 h-4" />
             Save Draft
@@ -170,7 +170,7 @@ export const AssessmentBuilderPage = () => {
             type="button"
             disabled={saving || items.length === 0}
             onClick={handlePublish}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 text-xs font-bold"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-slate-900 text-xs font-bold"
           >
             <Rocket className="w-4 h-4" />
             Publish Version
@@ -183,7 +183,7 @@ export const AssessmentBuilderPage = () => {
           className={`p-3 rounded-xl border text-xs ${
             feedback.type === 'error'
               ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-              : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              : 'bg-indigo-600/10 border-indigo-500/30 text-indigo-700'
           }`}
         >
           {feedback.message}
@@ -192,8 +192,8 @@ export const AssessmentBuilderPage = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 space-y-5">
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="p-4 rounded-xl bg-white border border-stone-200 space-y-3">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Assessment Settings
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -202,28 +202,28 @@ export const AssessmentBuilderPage = () => {
                 placeholder="Title"
                 value={meta.title}
                 onChange={(e) => setMeta({ ...meta, title: e.target.value })}
-                className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+                className="px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
               />
               <input
                 type="text"
                 placeholder="Subject"
                 value={meta.subject}
                 onChange={(e) => setMeta({ ...meta, subject: e.target.value })}
-                className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+                className="px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
               />
               <input
                 type="text"
                 placeholder="Target Audience"
                 value={meta.targetAudience}
                 onChange={(e) => setMeta({ ...meta, targetAudience: e.target.value })}
-                className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+                className="px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
               />
               <input
                 type="text"
                 placeholder="Description"
                 value={meta.description}
                 onChange={(e) => setMeta({ ...meta, description: e.target.value })}
-                className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+                className="px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
               />
             </div>
             <textarea
@@ -231,16 +231,16 @@ export const AssessmentBuilderPage = () => {
               placeholder="Student instructions..."
               value={meta.instructions}
               onChange={(e) => setMeta({ ...meta, instructions: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100"
+              className="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-xs text-slate-900"
             />
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="p-4 rounded-xl bg-white border border-stone-200 space-y-3">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Selected Questions ({items.length})
             </div>
             {items.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">
+              <p className="text-xs text-slate-500 py-4 text-center">
                 Pick approved questions from the right panel to build this assessment.
               </p>
             ) : (
@@ -248,13 +248,13 @@ export const AssessmentBuilderPage = () => {
                 {items.map((item, idx) => (
                   <div
                     key={item.questionId}
-                    className="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-3"
+                    className="p-3 rounded-lg bg-stone-50 border border-stone-200 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-slate-200">
+                      <div className="text-xs font-semibold text-slate-800">
                         #{idx + 1} • {item.questionType.toUpperCase()} • {item.difficulty}
                       </div>
-                      <p className="text-xs text-slate-400 line-clamp-1 mt-0.5">{item.questionText}</p>
+                      <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">{item.questionText}</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <input
@@ -267,14 +267,14 @@ export const AssessmentBuilderPage = () => {
                           next[idx] = { ...item, marks: e.target.value };
                           setItems(next);
                         }}
-                        className="w-16 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs text-slate-100 text-center"
+                        className="w-16 px-2 py-1 rounded bg-white border border-stone-300 text-xs text-slate-900 text-center"
                         title="Marks"
                       />
                       <button
                         type="button"
                         onClick={() => moveItem(idx, -1)}
                         disabled={idx === 0}
-                        className="p-1 text-slate-400 hover:text-white disabled:opacity-30"
+                        className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-30"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -282,14 +282,14 @@ export const AssessmentBuilderPage = () => {
                         type="button"
                         onClick={() => moveItem(idx, 1)}
                         disabled={idx === items.length - 1}
-                        className="p-1 text-slate-400 hover:text-white disabled:opacity-30"
+                        className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-30"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => removeItem(idx)}
-                        className="p-1 text-slate-400 hover:text-rose-400"
+                        className="p-1 text-slate-500 hover:text-rose-400"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -302,12 +302,12 @@ export const AssessmentBuilderPage = () => {
         </div>
 
         <div className="lg:col-span-5 space-y-5">
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="p-4 rounded-xl bg-white border border-stone-200 space-y-3">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Approved Question Picker ({availableApproved.length} available)
             </div>
             {availableApproved.length === 0 ? (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 No additional approved questions available. Approve more in the Review Queue.
               </p>
             ) : (
@@ -315,18 +315,18 @@ export const AssessmentBuilderPage = () => {
                 {availableApproved.map((q) => (
                   <div
                     key={q.id}
-                    className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-2"
+                    className="p-2.5 rounded-lg bg-stone-50 border border-stone-200 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="text-[11px] text-emerald-400 uppercase font-semibold">
+                      <div className="text-[11px] text-indigo-600 uppercase font-semibold">
                         {q.question_type} • {q.difficulty}
                       </div>
-                      <p className="text-xs text-slate-200 line-clamp-1">{q.question_text}</p>
+                      <p className="text-xs text-slate-800 line-clamp-1">{q.question_text}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => addQuestion(q)}
-                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold"
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 text-xs font-semibold"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Add
@@ -337,31 +337,31 @@ export const AssessmentBuilderPage = () => {
             )}
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="p-4 rounded-xl bg-white border border-stone-200 space-y-3">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Published Versions ({detail.versions?.length || 0})
             </div>
             {(!detail.versions || detail.versions.length === 0) ? (
-              <p className="text-xs text-slate-400">No published versions yet.</p>
+              <p className="text-xs text-slate-500">No published versions yet.</p>
             ) : (
               <div className="space-y-2">
                 {detail.versions.map((ver) => (
                   <div
                     key={ver.id}
-                    className="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-2"
+                    className="p-3 rounded-lg bg-stone-50 border border-stone-200 flex items-center justify-between gap-2"
                   >
                     <div>
-                      <div className="text-xs font-bold text-white">
+                      <div className="text-xs font-bold text-slate-900">
                         Version {ver.version_number}
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-slate-500">
                         {ver.question_count} questions • {Number(ver.total_marks)} marks
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <Link
                         to={`/app/assessment-versions/${ver.id}/preview`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-200"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-stone-100 hover:bg-stone-200 text-xs text-slate-800"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         Preview
@@ -369,7 +369,7 @@ export const AssessmentBuilderPage = () => {
                       <button
                         type="button"
                         onClick={() => setExportTarget(ver)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 text-xs font-semibold"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Export
