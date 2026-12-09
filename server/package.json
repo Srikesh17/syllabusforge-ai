@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "migrate": "node ../database/migrate.js",
+    "migrate": "node -r dotenv/config ../database/migrate.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
