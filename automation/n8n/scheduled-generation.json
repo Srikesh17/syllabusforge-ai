@@ -1,0 +1,53 @@
+{
+  "name": "SyllabusForge — Scheduled Assessment Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "minutes", "minutesInterval": 15 }] }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger (15m)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SYLLABUSFORGE_API_BASE}}/api/internal/automation/claim-due",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-service-token", "value": "={{$env.AUTOMATION_SERVICE_AUTH_SECRET}}" }
+          ]
+        }
+      },
+      "id": "claim-due",
+      "name": "Atomically Claim Due Runs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SYLLABUSFORGE_API_BASE}}/api/internal/automation/runs/{{$json.id}}/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-service-token", "value": "={{$env.AUTOMATION_SERVICE_AUTH_SECRET}}" }
+          ]
+        }
+      },
+      "id": "generate-scheduled",
+      "name": "Execute Scheduled Generation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (15m)": { "main": [[{ "node": "Atomically Claim Due Runs", "type": "main", "index": 0 }]] },
+    "Atomically Claim Due Runs": { "main": [[{ "node": "Execute Scheduled Generation", "type": "main", "index": 0 }]] }
+  }
+}

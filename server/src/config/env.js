@@ -53,7 +53,29 @@ const envSchema = z.object({
   EXPORT_MAX_FILE_SIZE_MB: z.coerce.number().default(10),
   EXPORT_TIMEOUT_MS: z.coerce.number().default(30000),
   EXPORT_RATE_LIMIT_PER_MINUTE: z.coerce.number().default(5),
-  EXPORT_DAILY_LIMIT: z.coerce.number().default(50)
+  EXPORT_DAILY_LIMIT: z.coerce.number().default(50),
+  ANALYTICS_ENABLED: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(true),
+  ANALYTICS_DEFAULT_RANGE_DAYS: z.coerce.number().default(30),
+  ANALYTICS_MAX_RANGE_DAYS: z.coerce.number().default(366),
+  AI_EVALUATION_ENABLED: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
+  EVALUATION_MAX_CASES: z.coerce.number().default(40),
+  EVALUATION_MAX_CONCURRENT_CALLS: z.coerce.number().default(2),
+  EVALUATION_DAILY_CALL_LIMIT: z.coerce.number().default(100),
+  EVALUATION_JOB_TIMEOUT_MS: z.coerce.number().default(600000),
+  EVALUATION_MAX_RETRIES: z.coerce.number().default(1),
+  AUTOMATION_ENABLED: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
+  N8N_BASE_URL: z.string().optional().default(''),
+  N8N_WEBHOOK_PATH: z.string().optional().default(''),
+  N8N_OUTBOUND_AUTH_SECRET: z.string().optional().default(''),
+  AUTOMATION_SERVICE_AUTH_SECRET: z.string().optional().default(''),
+  AUTOMATION_WEBHOOK_TOLERANCE_SECONDS: z.coerce.number().default(300),
+  AUTOMATION_MAX_RETRIES: z.coerce.number().default(2),
+  AUTOMATION_MAX_CONCURRENT_RUNS: z.coerce.number().default(2),
+  AUTOMATION_DAILY_RUN_LIMIT: z.coerce.number().default(10),
+  AUTOMATION_MAX_QUESTIONS_PER_RUN: z.coerce.number().default(20),
+  AUTOMATION_POLL_INTERVAL_MS: z.coerce.number().default(3000),
+  AUTOMATION_RUN_TIMEOUT_MS: z.coerce.number().default(900000),
+  WEEKLY_REPORTS_ENABLED: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(true)
 });
 
 const parsed = envSchema.safeParse(process.env);

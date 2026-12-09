@@ -21,6 +21,10 @@ import { AssessmentsPage } from './pages/AssessmentsPage';
 import { AssessmentBuilderPage } from './pages/AssessmentBuilderPage';
 import { AssessmentPreviewPage } from './pages/AssessmentPreviewPage';
 import { ExportHistoryPage } from './pages/ExportHistoryPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
+import { AIEvaluationPage } from './pages/AIEvaluationPage';
+import { AutomationsPage } from './pages/AutomationsPage';
+import { ReportsPage } from './pages/ReportsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -57,6 +61,10 @@ export function App() {
               <Route path="assessments/:assessmentId" element={<AssessmentBuilderPage />} />
               <Route path="assessment-versions/:versionId/preview" element={<AssessmentPreviewPage />} />
               <Route path="exports" element={<ExportHistoryPage />} />
+              <Route path="analytics" element={<AnalyticsPage />} />
+              <Route path="evaluation" element={<AIEvaluationPage />} />
+              <Route path="automations" element={<AutomationsPage />} />
+              <Route path="reports" element={<ReportsPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
 

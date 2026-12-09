@@ -1,0 +1,38 @@
+{
+  "name": "SyllabusForge — Weekly Educator Productivity Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "weeks", "weeksInterval": 1 }] }
+      },
+      "id": "weekly-trigger",
+      "name": "Weekly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SYLLABUSFORGE_API_BASE}}/api/internal/reports/generate-due",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-service-token", "value": "={{$env.AUTOMATION_SERVICE_AUTH_SECRET}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"userIds\":[]}"
+      },
+      "id": "generate-reports",
+      "name": "Generate Due Weekly Reports",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [500, 300]
+    }
+  ],
+  "connections": {
+    "Weekly Schedule Trigger": { "main": [[{ "node": "Generate Due Weekly Reports", "type": "main", "index": 0 }]] }
+  }
+}

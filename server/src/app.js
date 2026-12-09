@@ -20,6 +20,14 @@ import reviewSessionRoutes from './routes/reviewSession.routes.js';
 import assessmentRoutes from './routes/assessment.routes.js';
 import assessmentVersionRoutes from './routes/assessmentVersion.routes.js';
 import exportRoutes from './routes/export.routes.js';
+import analyticsRoutes from './routes/analytics.routes.js';
+import benchmarkRoutes from './routes/benchmark.routes.js';
+import evaluationRoutes from './routes/evaluation.routes.js';
+import automationRoutes from './routes/automation.routes.js';
+import automationRunRoutes from './routes/automationRun.routes.js';
+import internalAutomationRoutes from './routes/internalAutomation.routes.js';
+import reportRoutes from './routes/report.routes.js';
+import notificationRoutes from './routes/notification.routes.js';
 import healthRoutes from './routes/health.routes.js';
 
 export function createApp() {
@@ -55,6 +63,14 @@ export function createApp() {
   app.use('/api/assessments', assessmentRoutes);
   app.use('/api/assessment-versions', assessmentVersionRoutes);
   app.use('/api/exports', exportRoutes);
+  app.use('/api/analytics', analyticsRoutes);
+  app.use('/api/benchmarks', benchmarkRoutes);
+  app.use('/api/evaluation', evaluationRoutes);
+  app.use('/api/automations', automationRoutes);
+  app.use('/api/automation-runs', automationRunRoutes);
+  app.use('/api/internal', internalAutomationRoutes);
+  app.use('/api/reports', reportRoutes);
+  app.use('/api/notifications', notificationRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -10,6 +10,10 @@ import {
   UserCheck,
   FolderKanban,
   FileDown,
+  BarChart3,
+  Workflow,
+  FileBarChart2,
+  FlaskConical,
   User,
   LogOut,
   ChevronLeft,
@@ -32,6 +36,10 @@ export const Sidebar = ({ isCollapsed, toggleCollapse }) => {
     { name: 'Human Review', path: '/app/reviews', icon: UserCheck },
     { name: 'Assessments', path: '/app/assessments', icon: FolderKanban },
     { name: 'Export History', path: '/app/exports', icon: FileDown },
+    { name: 'Analytics', path: '/app/analytics', icon: BarChart3 },
+    { name: 'Automations', path: '/app/automations', icon: Workflow },
+    { name: 'Reports', path: '/app/reports', icon: FileBarChart2 },
+    ...(user?.role === 'admin' ? [{ name: 'AI Evaluation', path: '/app/evaluation', icon: FlaskConical }] : []),
     { name: 'Profile', path: '/app/profile', icon: User }
   ];
 

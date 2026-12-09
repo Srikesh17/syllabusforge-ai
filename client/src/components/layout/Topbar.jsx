@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation, NavLink } from 'react-router-dom';
 import { Menu, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { NotificationMenu } from '../notifications/NotificationMenu';
 
 export const Topbar = ({ onToggleMobile }) => {
   const location = useLocation();
@@ -34,6 +35,14 @@ export const Topbar = ({ onToggleMobile }) => {
         return 'AI Quality Auditor';
       case '/app/exports':
         return 'Export History';
+      case '/app/analytics':
+        return 'Product Analytics';
+      case '/app/evaluation':
+        return 'AI Evaluation';
+      case '/app/automations':
+        return 'Workflow Automations';
+      case '/app/reports':
+        return 'Weekly Reports';
       case '/app/profile':
         return 'Educator Profile';
       default:
@@ -72,6 +81,7 @@ export const Topbar = ({ onToggleMobile }) => {
       </div>
 
       <div className="flex items-center gap-3">
+        <NotificationMenu />
         <NavLink
           to="/"
           className="text-xs text-slate-400 hover:text-emerald-400 flex items-center gap-1 px-2 py-1 rounded hover:bg-slate-900 transition-colors"

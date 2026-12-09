@@ -1,0 +1,114 @@
+{
+  "name": "SyllabusForge — Document to Review Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "syllabusforge-document-to-review",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-trigger",
+      "name": "Receive Automation Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.SYLLABUSFORGE_API_BASE}}/api/internal/automation/runs/{{$json.body.runId}}/context",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-service-token", "value": "={{$env.AUTOMATION_SERVICE_AUTH_SECRET}}" }
+          ]
+        }
+      },
+      "id": "get-context",
+      "name": "Get Authorized Run Context",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SYLLABUSFORGE_API_BASE}}/api/internal/automation/runs/{{$json.data.run.id}}/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-service-token", "value": "={{$env.AUTOMATION_SERVICE_AUTH_SECRET}}" }
+          ]
+        },
+        "options": { "retryOnFail": true, "maxTries": 2 }
+      },
+      "id": "generate-step",
+      "name": "Generate Assessment Batch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SYLLABUSFORGE_API_BASE}}/api/internal/automation/runs/{{$node['Get Authorized Run Context'].json.data.run.id}}/audit",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-service-token", "value": "={{$env.AUTOMATION_SERVICE_AUTH_SECRET}}" }
+          ]
+        },
+        "options": { "retryOnFail": true, "maxTries": 2 }
+      },
+      "id": "audit-step",
+      "name": "Run Critic Quality Audits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SYLLABUSFORGE_API_BASE}}/api/internal/automation/runs/{{$node['Get Authorized Run Context'].json.data.run.id}}/regenerate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-service-token", "value": "={{$env.AUTOMATION_SERVICE_AUTH_SECRET}}" }
+          ]
+        }
+      },
+      "id": "regenerate-step",
+      "name": "Bounded Feedback Regeneration",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SYLLABUSFORGE_API_BASE}}/api/internal/automation/runs/{{$node['Get Authorized Run Context'].json.data.run.id}}/complete",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-service-token", "value": "={{$env.AUTOMATION_SERVICE_AUTH_SECRET}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"status\":\"awaiting_human_review\"}"
+      },
+      "id": "complete-step",
+      "name": "Finalize Run For Human Review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1340, 300]
+    }
+  ],
+  "connections": {
+    "Receive Automation Webhook": { "main": [[{ "node": "Get Authorized Run Context", "type": "main", "index": 0 }]] },
+    "Get Authorized Run Context": { "main": [[{ "node": "Generate Assessment Batch", "type": "main", "index": 0 }]] },
+    "Generate Assessment Batch": { "main": [[{ "node": "Run Critic Quality Audits", "type": "main", "index": 0 }]] },
+    "Run Critic Quality Audits": { "main": [[{ "node": "Bounded Feedback Regeneration", "type": "main", "index": 0 }]] },
+    "Bounded Feedback Regeneration": { "main": [[{ "node": "Finalize Run For Human Review", "type": "main", "index": 0 }]] }
+  }
+}

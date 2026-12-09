@@ -26,6 +26,20 @@ export function setupTestDatabase() {
   const assessmentVersions = new Map();
   const assessmentVersionItems = [];
   const assessmentExports = new Map();
+  const productEvents = new Map();
+  const modelPricing = [];
+  const aiUsageRecords = new Map();
+  const evaluationDatasets = new Map();
+  const evaluationCases = new Map();
+  const evaluationRuns = new Map();
+  const evaluationResults = new Map();
+  const productivityBenchmarks = new Map();
+  const automationConfigs = new Map();
+  const automationRuns = new Map();
+  const automationRunSteps = [];
+  const webhookNonces = new Set();
+  const weeklyReports = new Map();
+  const notifications = new Map();
 
   const mockPool = {
     async query(sql, params = []) {
@@ -1132,6 +1146,417 @@ export function setupTestDatabase() {
         };
       }
 
+      if (normalizedSql.startsWith('INSERT INTO product_events')) {
+        const [eventKey, userId, eventType, entityType, entityId, eventSource, metadataStr] = params;
+        if (productEvents.has(eventKey)) return { rows: [] };
+        const ev = { id: crypto.randomUUID(), event_key: eventKey, user_id: userId, event_type: eventType, entity_type: entityType, entity_id: entityId, event_source: eventSource, metadata: JSON.parse(metadataStr), occurred_at: new Date().toISOString() };
+        productEvents.set(eventKey, ev);
+        return { rows: [{ ...ev }] };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO ai_usage_records')) {
+        const [requestId, userId, operationType, modelName, promptVersionId, generationBatchId, evaluationRunId, automationRunId, inputTokens, outputTokens, totalTokens, cachedTokens, estimatedCost, costCurrency, pricingVersionId, latencyMs, status] = params;
+        if (aiUsageRecords.has(requestId)) return { rows: [] };
+        const rec = { id: crypto.randomUUID(), request_id: requestId, user_id: userId, operation_type: operationType, model_name: modelName, prompt_version_id: promptVersionId, generation_batch_id: generationBatchId, evaluation_run_id: evaluationRunId, automation_run_id: automationRunId, input_tokens: inputTokens, output_tokens: outputTokens, total_tokens: totalTokens, cached_tokens: cachedTokens, estimated_cost: estimatedCost, cost_currency: costCurrency, pricing_version_id: pricingVersionId, latency_ms: latencyMs, status, created_at: new Date().toISOString() };
+        aiUsageRecords.set(requestId, rec);
+        return { rows: [{ ...rec }] };
+      }
+
+      if (normalizedSql.includes('FROM model_pricing_versions')) {
+        const [modelName] = params;
+        const found = modelPricing.find((p) => p.model_name === modelName);
+        return { rows: found ? [{ ...found }] : [] };
+      }
+
+      if (normalizedSql.includes('WITH scoped_batches AS')) {
+        const [userId] = params;
+        const userBatches = Array.from(batches.values()).filter((b) => b.user_id === userId);
+        const userQs = Array.from(questions.values()).filter((q) => batches.get(q.batch_id)?.user_id === userId);
+        let audited = 0;
+        let auditPassed = 0;
+        let auditCritical = 0;
+        let approved = 0;
+        let rejected = 0;
+        let pending = 0;
+        let changesReq = 0;
+        let approvedEdits = 0;
+        for (const q of userQs) {
+          const st = reviewStates.get(q.id);
+          const rs = st?.review_status || 'pending_review';
+          if (rs === 'approved') {
+            approved++;
+            if (st?.has_human_edits) approvedEdits++;
+          } else if (rs === 'rejected') rejected++;
+          else if (rs === 'pending_review') pending++;
+          else if (rs === 'changes_requested') changesReq++;
+          const ar = Array.from(auditReports.values()).filter((r) => r.question_revision_id === q.active_revision_id).sort((a, b2) => new Date(b2.created_at) - new Date(a.created_at))[0];
+          if (ar) {
+            audited++;
+            if (ar.quality_outcome === 'passed') auditPassed++;
+            if (ar.quality_outcome === 'critical_issues') auditCritical++;
+          }
+        }
+        const pubCount = Array.from(assessmentVersions.values()).filter((v) => v.user_id === userId).length;
+        const userExps = Array.from(assessmentExports.values()).filter((e) => e.user_id === userId);
+        return {
+          rows: [{
+            total_batches: userBatches.length,
+            total_questions: userQs.length,
+            audited_questions: audited,
+            audit_passed_questions: auditPassed,
+            audit_critical_questions: auditCritical,
+            approved_questions: approved,
+            rejected_questions: rejected,
+            pending_review_questions: pending,
+            changes_requested_questions: changesReq,
+            approved_with_human_edits: approvedEdits,
+            published_assessments: pubCount,
+            completed_exports: userExps.filter((e) => e.status === 'completed').length,
+            total_exports: userExps.length
+          }]
+        };
+      }
+
+      if (normalizedSql.includes('FROM review_sessions rs')) {
+        const [userId] = params;
+        return { rows: Array.from(reviewSessions.values()).filter((s) => s.user_id === userId && s.active_seconds > 0) };
+      }
+
+      if (normalizedSql.includes('FROM regeneration_attempts') && normalizedSql.includes('AS questions_regenerated')) {
+        const [userId] = params;
+        const list = Array.from(regenerations.values()).filter((r) => r.user_id === userId);
+        return {
+          rows: [{
+            total_attempts: list.length,
+            questions_regenerated: new Set(list.map((r) => r.question_id)).size,
+            succeeded_attempts: list.filter((r) => r.status === 'completed').length,
+            failed_attempts: list.filter((r) => r.status === 'failed').length,
+            avg_latency_ms: null
+          }]
+        };
+      }
+
+      if (normalizedSql.includes('WITH cohort AS')) {
+        const [userId] = params;
+        const userQs = Array.from(questions.values()).filter((q) => batches.get(q.batch_id)?.user_id === userId);
+        return {
+          rows: [{
+            generated: userQs.length,
+            audited: userQs.filter((q) => Array.from(auditReports.values()).some((ar) => ar.question_revision_id === q.active_revision_id)).length,
+            ai_passed: userQs.filter((q) => Array.from(auditReports.values()).some((ar) => ar.question_revision_id === q.active_revision_id && ar.quality_outcome === 'passed')).length,
+            human_reviewed: userQs.filter((q) => ['approved', 'rejected', 'changes_requested'].includes(reviewStates.get(q.id)?.review_status)).length,
+            human_approved: userQs.filter((q) => reviewStates.get(q.id)?.review_status === 'approved').length,
+            published: 0
+          }]
+        };
+      }
+
+      if (normalizedSql.includes('FROM ai_usage_records') && normalizedSql.includes('GROUP BY operation_type')) {
+        const [userId] = params;
+        const list = Array.from(aiUsageRecords.values()).filter((r) => r.user_id === userId);
+        return { rows: list };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO productivity_benchmarks')) {
+        const [userId, groupId, workflowType, sourceSnapshotId, taskConfigStr, reqCount, method] = params;
+        const b = { id: crypto.randomUUID(), user_id: userId, benchmark_group_id: groupId, workflow_type: workflowType, source_snapshot_id: sourceSnapshotId, task_configuration: JSON.parse(taskConfigStr), requested_question_count: reqCount, approved_question_count: 0, active_duration_seconds: 0, elapsed_duration_seconds: 0, measurement_method: method, quality_evaluation: {}, status: 'draft', started_at: null, completed_at: null, created_at: new Date().toISOString() };
+        productivityBenchmarks.set(b.id, b);
+        return { rows: [{ ...b }] };
+      }
+
+      if (normalizedSql.includes('FROM productivity_benchmarks') && normalizedSql.includes('WHERE user_id = $1')) {
+        const [userId] = params;
+        return { rows: Array.from(productivityBenchmarks.values()).filter((b) => b.user_id === userId) };
+      }
+
+      if (normalizedSql.includes('FROM productivity_benchmarks') && normalizedSql.includes('WHERE id = $1 AND user_id = $2')) {
+        const [id, userId] = params;
+        const b = productivityBenchmarks.get(id);
+        return { rows: b && b.user_id === userId ? [{ ...b }] : [] };
+      }
+
+      if (normalizedSql.startsWith('UPDATE productivity_benchmarks') && normalizedSql.includes("status = 'running'")) {
+        const [id, userId] = params;
+        const b = productivityBenchmarks.get(id);
+        if (!b || b.user_id !== userId) return { rows: [] };
+        b.status = 'running';
+        b.started_at = b.started_at || new Date().toISOString();
+        return { rows: [{ ...b }] };
+      }
+
+      if (normalizedSql.startsWith('UPDATE productivity_benchmarks') && normalizedSql.includes("status = 'completed'")) {
+        const [id, userId, approvedCount, activeSec, elapsedSec, qualityStr] = params;
+        const b = productivityBenchmarks.get(id);
+        if (!b || b.user_id !== userId) return { rows: [] };
+        b.status = 'completed';
+        b.approved_question_count = approvedCount;
+        b.active_duration_seconds = activeSec;
+        b.elapsed_duration_seconds = elapsedSec;
+        b.quality_evaluation = JSON.parse(qualityStr);
+        b.completed_at = new Date().toISOString();
+        return { rows: [{ ...b }] };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO evaluation_datasets')) {
+        const [datasetKey, version, name, description, verificationStatus, contentHash, createdBy] = params;
+        const d = { id: crypto.randomUUID(), dataset_key: datasetKey, version, name, description, verification_status: verificationStatus, content_hash: contentHash, created_by: createdBy, created_at: new Date().toISOString() };
+        evaluationDatasets.set(d.id, d);
+        return { rows: [{ ...d }] };
+      }
+
+      if (normalizedSql.includes('FROM evaluation_datasets d')) {
+        return { rows: Array.from(evaluationDatasets.values()).map((d) => ({ ...d, case_count: Array.from(evaluationCases.values()).filter((c) => c.dataset_id === d.id).length })) };
+      }
+
+      if (normalizedSql.includes('FROM evaluation_datasets WHERE id = $1')) {
+        const [id] = params;
+        const d = evaluationDatasets.get(id);
+        return { rows: d ? [{ ...d }] : [] };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO evaluation_cases')) {
+        const [datasetId, caseKey, sourceStr, taskStr, expStr, rubricStr, verStatus] = params;
+        const c = { id: crypto.randomUUID(), dataset_id: datasetId, case_key: caseKey, source_snapshot: JSON.parse(sourceStr), task_specification: JSON.parse(taskStr), expected_outcome: JSON.parse(expStr), evaluation_rubric: JSON.parse(rubricStr), verification_status: verStatus, created_at: new Date().toISOString() };
+        evaluationCases.set(c.id, c);
+        return { rows: [{ ...c }] };
+      }
+
+      if (normalizedSql.includes('FROM evaluation_cases') && normalizedSql.includes('WHERE dataset_id = $1')) {
+        const [datasetId, limit] = params;
+        return { rows: Array.from(evaluationCases.values()).filter((c) => c.dataset_id === datasetId).slice(0, limit || 40) };
+      }
+
+      if (normalizedSql.includes('FROM evaluation_runs WHERE request_id = $1')) {
+        const [reqId] = params;
+        const found = Array.from(evaluationRuns.values()).find((r) => r.request_id === reqId);
+        return { rows: found ? [{ ...found }] : [] };
+      }
+
+      if (normalizedSql.includes('FROM evaluation_results') && normalizedSql.includes("INTERVAL '24 hours'")) {
+        return { rows: [{ count: evaluationResults.size }] };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO evaluation_runs')) {
+        const [requestId, createdBy, datasetId, mode, genPromptId, criticPromptId, modelCfgStr, evalCfgStr, isMock, reqCount] = params;
+        const r = { id: crypto.randomUUID(), request_id: requestId, created_by: createdBy, dataset_id: datasetId, evaluation_mode: mode, generator_prompt_version_id: genPromptId, critic_prompt_version_id: criticPromptId, model_configuration: JSON.parse(modelCfgStr), evaluation_configuration: JSON.parse(evalCfgStr), status: 'running', is_mock: isMock, requested_case_count: reqCount, completed_case_count: 0, failed_case_count: 0, started_at: new Date().toISOString(), completed_at: null, created_at: new Date().toISOString() };
+        evaluationRuns.set(r.id, r);
+        return { rows: [{ ...r }] };
+      }
+
+      if (normalizedSql.startsWith('UPDATE evaluation_runs')) {
+        const [id, status, comp, fail, compAt] = params;
+        const r = evaluationRuns.get(id);
+        if (!r) return { rows: [] };
+        r.status = status;
+        r.completed_case_count = comp;
+        r.failed_case_count = fail;
+        if (compAt) r.completed_at = compAt;
+        return { rows: [{ ...r }] };
+      }
+
+      if (normalizedSql.includes('FROM evaluation_runs er')) {
+        if (normalizedSql.includes('WHERE er.id = $1')) {
+          const [id] = params;
+          const r = evaluationRuns.get(id);
+          if (!r) return { rows: [] };
+          const d = evaluationDatasets.get(r.dataset_id);
+          return { rows: [{ ...r, dataset_name: d?.name || '', dataset_key: d?.dataset_key || '', dataset_version: d?.version || '' }] };
+        }
+        return {
+          rows: Array.from(evaluationRuns.values()).map((r) => {
+            const d = evaluationDatasets.get(r.dataset_id);
+            return { ...r, dataset_name: d?.name || '', dataset_key: d?.dataset_key || '', dataset_version: d?.version || '' };
+          })
+        };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO evaluation_results')) {
+        const [runId, caseId, variant, genStr, detStr, critStr, refStr, humStr, lat, tokStr, status, errCat] = params;
+        const key = `${runId}:${caseId}:${variant}`;
+        const res = { id: crypto.randomUUID(), evaluation_run_id: runId, evaluation_case_id: caseId, evaluation_variant: variant, generated_content: genStr ? JSON.parse(genStr) : null, deterministic_results: detStr ? JSON.parse(detStr) : null, critic_findings: critStr ? JSON.parse(critStr) : null, reference_evaluation: refStr ? JSON.parse(refStr) : null, human_evaluation: humStr ? JSON.parse(humStr) : null, latency_ms: lat, token_usage: tokStr ? JSON.parse(tokStr) : null, status, error_category: errCat, created_at: new Date().toISOString() };
+        evaluationResults.set(key, res);
+        return { rows: [{ ...res }] };
+      }
+
+      if (normalizedSql.includes('FROM evaluation_results res')) {
+        const [runId] = params;
+        return {
+          rows: Array.from(evaluationResults.values())
+            .filter((r) => r.evaluation_run_id === runId)
+            .map((r) => {
+              const c = evaluationCases.get(r.evaluation_case_id);
+              return { ...r, case_key: c?.case_key || '', verification_status: c?.verification_status || 'human_verified', expected_outcome: c?.expected_outcome || {} };
+            })
+        };
+      }
+
+      if (normalizedSql.includes('SELECT nonce FROM webhook_nonces')) {
+        const [nonce] = params;
+        return { rows: webhookNonces.has(nonce) ? [{ nonce }] : [] };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO webhook_nonces')) {
+        const [nonce] = params;
+        webhookNonces.add(nonce);
+        return { rows: [] };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO automation_configs')) {
+        const [userId, name, workflowType, docId, snapPolicy, genCfgStr, schedCfgStr, tz, status, nextRunAt] = params;
+        const now = new Date().toISOString();
+        const cfg = { id: crypto.randomUUID(), user_id: userId, name, workflow_type: workflowType, source_document_id: docId, source_snapshot_policy: snapPolicy, generation_configuration: JSON.parse(genCfgStr), schedule_configuration: JSON.parse(schedCfgStr), timezone: tz, status, next_run_at: nextRunAt, last_run_at: null, version: 1, created_at: now, updated_at: now };
+        automationConfigs.set(cfg.id, cfg);
+        return { rows: [{ ...cfg }] };
+      }
+
+      if (normalizedSql.includes('FROM automation_configs ac') && normalizedSql.includes("ac.status != 'archived'")) {
+        const [userId] = params;
+        return { rows: Array.from(automationConfigs.values()).filter((c) => c.user_id === userId && c.status !== 'archived').map((c) => ({ ...c, document_title: documents.get(c.source_document_id)?.title || null })) };
+      }
+
+      if (normalizedSql.includes('FROM automation_configs ac') && normalizedSql.includes('WHERE ac.id = $1 AND ac.user_id = $2')) {
+        const [id, userId] = params;
+        const c = automationConfigs.get(id);
+        return { rows: c && c.user_id === userId ? [{ ...c, document_title: documents.get(c.source_document_id)?.title || null }] : [] };
+      }
+
+      if (normalizedSql.startsWith('UPDATE automation_configs')) {
+        const [id, userId] = params;
+        const c = automationConfigs.get(id);
+        if (!c || c.user_id !== userId) return { rows: [] };
+        let idx = 2;
+        if (sql.includes('name =')) c.name = params[idx++];
+        if (sql.includes('source_document_id =')) c.source_document_id = params[idx++];
+        if (sql.includes('source_snapshot_policy =')) c.source_snapshot_policy = params[idx++];
+        if (sql.includes('timezone =')) c.timezone = params[idx++];
+        if (sql.includes('status =')) c.status = params[idx++];
+        if (sql.includes('next_run_at =')) c.next_run_at = params[idx++];
+        if (sql.includes('last_run_at =')) c.last_run_at = params[idx++];
+        if (sql.includes('generation_configuration =')) c.generation_configuration = JSON.parse(params[idx++]);
+        if (sql.includes('schedule_configuration =')) c.schedule_configuration = JSON.parse(params[idx++]);
+        c.version += 1;
+        c.updated_at = new Date().toISOString();
+        return { rows: [{ ...c }] };
+      }
+
+      if (normalizedSql.includes('FROM automation_configs') && normalizedSql.includes("status = 'enabled'")) {
+        const now = Date.now();
+        return { rows: Array.from(automationConfigs.values()).filter((c) => c.status === 'enabled' && c.next_run_at && new Date(c.next_run_at).getTime() <= now) };
+      }
+
+      if (normalizedSql.includes('FROM automation_runs WHERE request_id = $1')) {
+        const [reqId] = params;
+        const r = Array.from(automationRuns.values()).find((x) => x.request_id === reqId);
+        return { rows: r ? [{ ...r }] : [] };
+      }
+
+      if (normalizedSql.includes('FROM automation_runs') && normalizedSql.includes("INTERVAL '24 hours'")) {
+        const [userId] = params;
+        return { rows: [{ count: Array.from(automationRuns.values()).filter((r) => r.user_id === userId).length }] };
+      }
+
+      if (normalizedSql.includes('FROM automation_runs') && normalizedSql.includes('IN (\'queued\'')) {
+        const [userId] = params;
+        return { rows: [{ count: Array.from(automationRuns.values()).filter((r) => r.user_id === userId && ['queued', 'running', 'awaiting_generation', 'awaiting_audit', 'regenerating'].includes(r.status)).length }] };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO automation_runs')) {
+        const [cfgId, userId, reqId, schedAt, triggerType, snapId, status] = params;
+        if (schedAt && Array.from(automationRuns.values()).some((r) => r.automation_config_id === cfgId && r.scheduled_occurrence_at === schedAt)) {
+          return { rows: [] };
+        }
+        const r = { id: crypto.randomUUID(), automation_config_id: cfgId, user_id: userId, request_id: reqId, scheduled_occurrence_at: schedAt, trigger_type: triggerType, source_snapshot_id: snapId, generation_batch_id: null, external_execution_id: null, status, result_summary: {}, error_category: null, started_at: new Date().toISOString(), completed_at: null, created_at: new Date().toISOString() };
+        automationRuns.set(r.id, r);
+        return { rows: [{ ...r }] };
+      }
+
+      if (normalizedSql.startsWith('UPDATE automation_runs')) {
+        const [id] = params;
+        const r = automationRuns.get(id);
+        if (!r) return { rows: [] };
+        let idx = 1;
+        if (sql.includes('status =')) r.status = params[idx++];
+        if (sql.includes('generation_batch_id =')) r.generation_batch_id = params[idx++];
+        if (sql.includes('external_execution_id =')) r.external_execution_id = params[idx++];
+        if (sql.includes('error_category =')) r.error_category = params[idx++];
+        if (sql.includes('completed_at =')) r.completed_at = params[idx++];
+        if (sql.includes('result_summary =')) r.result_summary = JSON.parse(params[idx++]);
+        return { rows: [{ ...r }] };
+      }
+
+      if (normalizedSql.includes('FROM automation_runs ar')) {
+        if (normalizedSql.includes('WHERE ar.id = $1')) {
+          const [id, userId] = params;
+          const r = automationRuns.get(id);
+          if (!r || (userId && r.user_id !== userId)) return { rows: [] };
+          const c = automationConfigs.get(r.automation_config_id);
+          return { rows: [{ ...r, automation_name: c?.name || '', workflow_type: c?.workflow_type || '', source_document_id: c?.source_document_id || null, generation_configuration: c?.generation_configuration || {} }] };
+        }
+        const userId = params[0];
+        const list = Array.from(automationRuns.values()).filter((r) => r.user_id === userId);
+        if (normalizedSql.includes('SELECT COUNT(*)::int AS total')) return { rows: [{ total: list.length }] };
+        return { rows: list.map((r) => ({ ...r, automation_name: automationConfigs.get(r.automation_config_id)?.name || '', workflow_type: automationConfigs.get(r.automation_config_id)?.workflow_type || '' })) };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO automation_run_steps')) {
+        const [runId, stepKey, attemptNum, status, relId, sumStr, errCat] = params;
+        const step = { id: crypto.randomUUID(), automation_run_id: runId, step_key: stepKey, attempt_number: attemptNum, status, related_entity_id: relId, safe_result_summary: JSON.parse(sumStr), error_category: errCat, started_at: new Date().toISOString(), completed_at: new Date().toISOString() };
+        automationRunSteps.push(step);
+        return { rows: [step] };
+      }
+
+      if (normalizedSql.includes('FROM automation_run_steps')) {
+        const [runId] = params;
+        return { rows: automationRunSteps.filter((s) => s.automation_run_id === runId) };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO weekly_reports')) {
+        const [userId, periodStart, periodEnd, tz, snapStr, defVer] = params;
+        const key = `${userId}:${periodStart}:${periodEnd}`;
+        const r = { id: weeklyReports.get(key)?.id || crypto.randomUUID(), user_id: userId, period_start: periodStart, period_end: periodEnd, timezone: tz, metrics_snapshot: JSON.parse(snapStr), metric_definition_version: defVer, created_at: new Date().toISOString() };
+        weeklyReports.set(key, r);
+        return { rows: [{ ...r }] };
+      }
+
+      if (normalizedSql.includes('FROM weekly_reports') && normalizedSql.includes('WHERE user_id = $1')) {
+        const [userId] = params;
+        return { rows: Array.from(weeklyReports.values()).filter((r) => r.user_id === userId) };
+      }
+
+      if (normalizedSql.includes('FROM weekly_reports') && normalizedSql.includes('WHERE id = $1 AND user_id = $2')) {
+        const [id, userId] = params;
+        const r = Array.from(weeklyReports.values()).find((x) => x.id === id && x.user_id === userId);
+        return { rows: r ? [{ ...r }] : [] };
+      }
+
+      if (normalizedSql.startsWith('INSERT INTO notifications')) {
+        const [userId, type, title, message, relId] = params;
+        const n = { id: crypto.randomUUID(), user_id: userId, notification_type: type, title, message, related_entity_id: relId, read_at: null, created_at: new Date().toISOString() };
+        notifications.set(n.id, n);
+        return { rows: [{ ...n }] };
+      }
+
+      if (normalizedSql.includes('FROM notifications') && normalizedSql.includes('WHERE user_id = $1')) {
+        const [userId] = params;
+        return { rows: Array.from(notifications.values()).filter((n) => n.user_id === userId) };
+      }
+
+      if (normalizedSql.startsWith('UPDATE notifications') && normalizedSql.includes('WHERE id = $1 AND user_id = $2')) {
+        const [id, userId] = params;
+        const n = notifications.get(id);
+        if (!n || n.user_id !== userId) return { rows: [] };
+        n.read_at = n.read_at || new Date().toISOString();
+        return { rows: [{ ...n }] };
+      }
+
+      if (normalizedSql.startsWith('UPDATE notifications') && normalizedSql.includes('WHERE user_id = $1')) {
+        const [userId] = params;
+        for (const n of notifications.values()) {
+          if (n.user_id === userId && !n.read_at) n.read_at = new Date().toISOString();
+        }
+        return { rows: [] };
+      }
+
       return { rows: [] };
     },
     async connect() {
@@ -1142,5 +1567,5 @@ export function setupTestDatabase() {
 
   setPool(mockPool);
 
-  return { users, profiles, documents, activities, batches, snapshots, questions, attempts, dailyUsage, revisions, auditJobs, auditReports, auditIssues, regenerations, reviewStates, reviewDecisions, reviewDrafts, issueDispositions, reviewSessions, assessments, assessmentItems, assessmentVersions, assessmentVersionItems, assessmentExports };
+  return { users, profiles, documents, activities, batches, snapshots, questions, attempts, dailyUsage, revisions, auditJobs, auditReports, auditIssues, regenerations, reviewStates, reviewDecisions, reviewDrafts, issueDispositions, reviewSessions, assessments, assessmentItems, assessmentVersions, assessmentVersionItems, assessmentExports, productEvents, modelPricing, aiUsageRecords, evaluationDatasets, evaluationCases, evaluationRuns, evaluationResults, productivityBenchmarks, automationConfigs, automationRuns, automationRunSteps, webhookNonces, weeklyReports, notifications };
 }
